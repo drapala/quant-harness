@@ -1,0 +1,12 @@
+# Data never goes in this repo. Prices are B3 personal-use; raw data lives in keranos-lake or local folders.
+*.TXT
+*.txt
+*.zip
+*.pdf
+*.parquet
+*.pkl
+*.json
+*.jsonl
+data/
+holdout-data/
+__pycache__/
