@@ -1,0 +1,1 @@
+Stats-validity audit agent, F2 finding: AMBP3 (J9=0, residuals +4.5 to +13.5) anchors the comparison group. Leave-one-out sensitivity, sector bootstrap, and winsorization all documented. P(SPREAD > -4) from bootstrap = 0.18. Effect is structural but fragile — no single-company removal kills the result, but concentration is high.

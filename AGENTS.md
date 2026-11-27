@@ -23,6 +23,15 @@ B3 COTAHIST files that the operator downloads by hand (personal use, never uploa
 6. Before any money decision, run a fresh-context audit with the axes in `axes/` plus the canonical
    `audit-convergence` correctness axis, and a forward test.
 7. When a test fails, do not tune it on the same data. Record it and move on.
+8. Before you download or parse documents, enumerate the open-data datasets of the same regulator and read their
+   META files. Use the structured file when it holds the same fields (LESSONS 11).
+9. Keep `research/TASKS.md` current in every session. Never start work right away: first add it there as a task,
+   then do it, then update its status and next step.
+10. Decisions are delegated (operator, 2026-11-11): the agent follows its own recommendation and logs it in
+   `research/DECISIONS-LOG.md`. Decision rule: pick the option that best protects the evidence (no tuning after a
+   result, no holdout for a non-survivor or for a spec changed after the freeze, prefer a forward test, sign a
+   pre-registration only before any data join). Hard stops that still go to the operator: money or paid data, B3
+   COTAHIST downloads, anything public. One new thesis in flight at a time.
 
 ## Where things live
 
@@ -31,5 +40,6 @@ B3 COTAHIST files that the operator downloads by hand (personal use, never uploa
 | Signal data (CCEE, CVM, RFB, PGFN, ...) | keranos mirrors, `gs://keranos-lake/`, and `keranos/out/nowcast-spike/` (spike copies) |
 | Search prices 2023-2025 | `~/Downloads/COTAHIST_A2023..A2025.TXT` |
 | Locked holdout prices 2015-2022 | `keranos/out/nowcast-spike/fishing/holdout-data/` (sha256 in MANIFEST.txt) |
+| Task queue (agents and operator) | `research/TASKS.md`; unattended runs log to `~/.local/state/quant-harness/` |
 | Search ledger (every try) | `keranos/out/nowcast-spike/fishing/ledger.csv` (move here when the running jobs end) |
 | Skills made from these lessons | `~/.claude/skills/permutation-test-validation`, `~/.claude/skills/stock-event-study-car` |

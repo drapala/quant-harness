@@ -10,3 +10,6 @@
 data/
 holdout-data/
 __pycache__/
+**/.claude/autoharness/
+__pycache__/
+.venv/
