@@ -15,6 +15,26 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
 
 ## Ready
 
+### T-027 Method upgrades: power check, unknown-return state, operational read, global bar, short horizon, prices
+- status: done (2026-11-28), two items wait on the operator (7, 9) | owner: agent | holdout: not touched
+- scope: method only, no new thesis and no join of a new signal with a return. Items:
+  (1) lib/power.py, the minimum detectable effect from the signal panel, run before a PREREG is signed;
+  (2) an explicit "unknown" state for a return that misses a dividend or a price (never read as zero);
+  (3) an operational long-only read fixed in templates/PREREG.md;
+  (4) lib/ledger_bar.py, a bar that counts every try in the ledger;
+  (5) short horizons for new event theses; (6) the price bottleneck for every forward read (COTAHIST routine,
+  Yahoo check); (7) the short search history (a decision note for the operator);
+  (8) a combined avoidance book as the next thesis shape; (9) debenture price data vetting (credit hypothesis);
+  (10) F1 recorded as an avoidance rule only.
+- progress (2026-11-28): (1) lib/power.py + research/power/ (MDE 0.15-0.20 on the 12-month grid, 0.10 on I10, 0.05
+  on a synthetic monthly flow grid); (2) lib/return_state.py, LESSON 22; (3) templates/PREREG.md operational read;
+  (4) lib/ledger_bar.py (next family bar p < 0.0029); (5) PREREG horizon rule, LESSON 23; (6) Yahoo blocked by its
+  terms, lib/price_status.py, T-028 monthly download; (7) research/DECISION-SEARCH-HISTORY.md, AGUARDA-OP; (8) T-029;
+  (9) research/sources/DEBENTURES-FACTS.md, T-030, AGUARDA-OP on the terms; (10) research/PRACTICAL-RULES.md.
+  AGENTS rule 11. A fresh-context review of the tools found 6 real issues; all fixed and the curves rerun. D-111, D-112.
+- next: operator decisions on T-028 (download), T-030 (debenture terms) and the search-history split. The thesis
+  drain applies rule 11 from its next PREREG on.
+
 ### T-001 X2 corrected search run
 - status: done (2026-11-11) | owner: agent | holdout: locked
 - files: BASE/x2/simulate_x2b.py, BASE/x2/FIXES-r1.md, BASE/x2/results_x2b.json, BASE/x2/RESULTS-X2-search.md
@@ -1791,7 +1811,7 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   base-year recon `raise`, and drop the dead holdout_e8.py:129 dedup assert (uniqueness is enforced upstream).
 
 ### T-024 B1b within-company insider-buying flow as a timing event (new thesis)
-- status: ready | owner: agent | holdout: locked
+- status: done (2026-11-28, FAIL, audit-confirmed round 1) | owner: agent | holdout: locked
 - source: picked 2026-11-27 from the P-001 idea queue, catalog id B1b (the within-company variant the B1 RESULTS names).
   DECISIONS-LOG D-100. One thesis in flight.
 - thesis: within a company, a shift to net insider buying after a run of net selling (or net buying above the company's
@@ -1872,15 +1892,88 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   source gap inherited. Verified at signing (C-012/C-050): 0 B1b rows in fishing/ledger.csv (155 total), holdout
   b2/px_acn_holdout.parquet mtime unchanged 2026-11-05, no fish.score ran, no return joined, snapshot byte-identical to
   the signed file. No frozen PREREG / SURVIVORS entry / ledger row / prior DECISIONS entry edited.
-- next: write and date BASE/b1b/BUILD-B1b.md (the construction doc, before any code and before any join of the signal
-  with a return, LESSON 21): the exact (root, reference month) treatment and control classification, the k=1 prior-run
-  lookup over the ordered form sequence, the npr>0 / npr<=0 tie rule, the entry (open of the first trading day after
-  `entrega`) and day-21 exit lookup, the b1 liquidity+spike filter order, the end-of-calendar window truncation (prices
-  end 2025-12-30), and the missing-input counters. Reuse the I1/I12 estimator through fish.score with the company-block
-  null (stratified report-only, the LESSON 14 carry); key by (root, reference month), zero collisions so the same-month
-  fold is defensive. Then build the panel, verify counts (C-012), and score ONCE in a later run (the D-023 build-then-score
-  split). Note: project python with pandas/pyarrow is needed to read px_acn.parquet at the BUILD step (system python3
-  lacks pandas); events_b1.csv is plain csv, so the event-set step ran on system python.
+- progress (2026-11-27, BUILD-B1b dated): wrote and dated BASE/b1b/BUILD-B1b.md, the construction doc, before any code
+  and before any join of the signal with a return (LESSON 21). Decision D-103. It fills the construction below the frozen
+  PREREG (sha256 2e2c...c07d, re-verified intact this run): the reuse map (b1/score_b1.py Prices/window_return/adv/
+  in_universe/start_idx + the b1 constants SPIKE 0.15 / MIN_PRESENCE 0.80 / MIN_VOL 200k / LOOKBACK 21, reused not
+  re-invented, C-006); the panel source (the already-built b1/events_b1.csv form-months, no VLMO re-parse, stored ticker
+  reused); the 141 reversal-root universe fixed BEFORE the return filters; the ordered-sequence k=1 prior-run lookup; the
+  npr>0 / npr<=0 tie rule; the POSITIVE 1/0 signal encoding (NOT I1's negation, because the reversal is bullish so rho>0
+  already supports); the entry at the open of the first trading day after `entrega` for BOTH treatment and control
+  (removes the I12 within-month entry-day asymmetry); the fixed filter order with named counters; the end-of-calendar
+  truncation (prices end 2025-12-30); one new ledger row only (report-only breakdowns via the pure fish functions); and
+  the build-then-score split (D-023). One construction detail resolved before the join, not after a result: the frozen
+  null period key is `ref` and fish.score raises on any period < 2023-01; exactly ONE of the 2,780 forms carries a
+  pre-2023 ref month (2022-03, a CONTROL, delivered 2023-05-22, trades on 2023 prices), dropped with a named counter,
+  0 treatments affected, the 50-floor and the verdict untouched. Also corrected the event-set liquidity-haircut note: the
+  315 k=1 treatments are ALREADY liquidity-passed (events_b1.csv is post-in_universe), so the real haircut is the spike
+  guard + December-2025 end-of-calendar, not ~8%; the kept count is confirmed at the build step, not assumed. Verified
+  first (C-012/C-050): events_b1.csv 2,780 rows / 223 roots / 0 roots with >1 CNPJ / 0 (root,ref) collisions; 315 k=1
+  treatments (0 pre-2023 ref) + 2,048 controls over 141 roots, 0 panel-key collisions; px_acn 2023-01-02..2025-12-30
+  (749 days), BOVA11 749 rows; 0 B1b rows in fishing/ledger.csv (155 lines), holdout b2/px_acn_holdout.parquet mtime
+  unchanged (2026-11-05 21:42), PREREG sha256 + snapshot byte-for-byte intact. No fish.score ran, no signal joined a
+  return, no frozen PREREG / SURVIVORS entry / ledger row / holdout touched.
+- progress (2026-11-28, panel built + verified): wrote BASE/b1b/build_b1b.py (BUILD-B1b sections B, C, D) and ran it.
+  It joins the signal with the 21-day abnormal return but calls NO fish.score and reads NO holdout (the D-023
+  build-then-score split). Reused (C-006) b1/score_b1.py Prices/window_return/adv/in_universe/start_idx + the b1
+  constants and b1b/characterize_events.py root/company_sequences/reversal_events (the frozen reversal rule), imported
+  not re-invented. Reconciliation against event_set.json all pass (C-012): 315 k=1 treatments, 141 reversal roots, 2,048
+  controls (raw panel 2,363). The three zero-expected counters are all zero (no "no trading day after delivery", no
+  "ticker absent", no "liquidity filter" drop). Return drops: 104 on a >15% spike or a missing price, 70 on the
+  December-2025 end-of-calendar truncation, 1 the single pre-2023 reference-month control (GFSA3 2022-03, delivered
+  2023-05-22, exactly the BUILD-B1b item-13 row). Kept panel 2,188 = 292 kept treatments + 1,896 kept controls; the 50
+  kept-treatment floor clears 5.8x. (root, ref) unique over kept rows (0 collisions), so fish.block_p will not raise
+  (LESSON 13). Hand-checks end to end: treatment PRNR3 ref 2023-02 enters 2023-03-08 (D+1 open after entrega 2023-03-07),
+  abnormal -0.0398; a 2023-01 control of the same root enters 2023-02-09, abnormal +0.0158; the dropped 2022-03 GFSA3
+  control carries the named drop reason. Decision D-104. Verified (C-012/C-050): 0 B1b rows in fishing/ledger.csv (155
+  lines, unchanged), holdout b2/px_acn_holdout.parquet mtime unchanged (2026-11-05 21:42), no fish.score ran, PREREG
+  sha256/snapshot intact. Files: b1b/build_b1b.py, b1b/events_b1b.csv, b1b/build_b1b_counts.json. No frozen PREREG /
+  SURVIVORS entry / ledger row / holdout touched.
+- progress (2026-11-28, scored once): wrote BASE/b1b/score_b1b.py and ran it ONCE (outputs b1b/results_b1b.json,
+  b1b/RESULTS-B1b.md). VERDICT FAIL (BUILD-B1b item 22), pending the mandatory fresh-context audit. The pre-registered
+  primary reads near zero: rho -0.0042 (not > 0), company-block p 0.5692 (not < 0.01), stratified p 1.0, by-year signs
+  not in agreement, rho without the top company 0.0006, FM p 0.6078 (report-only). 292 kept treatment-months clear the
+  50-floor 5.8x, so item-19 FAIL fires (rho <= 0.02 and p >= 0.05). The internal fish.score survivor flag (False) was
+  ignored per item 22 (FM is dropped, fm_p nan). Every report-only cut agrees it is near zero: k=2 rho -0.033, k=3 rho
+  -0.024, 63-day rho +0.009 (p 0.32), large-cap drop rho -0.009, net-buy control probe rho -0.047 (no reversal-specific
+  information above plain net buying). The continuous demean (Form B) is the only positive read (rho +0.036) but p 0.28,
+  report-only, never survivor-eligible. The event-study mean abnormal is -0.0075, but the 120-day placebo matches it
+  (-0.0110), so the slight negative tilt is a baseline property of these names, not an event drift (LESSONS 4, 15). This
+  closes the within-company escape B1's RESULTS named: the B-arc now FAILs on the pooled level (B1), the federal-debt
+  level (B2) and the within-company reversal flow (B1b). Decision D-105. The scoring de-risks the one irreversible
+  ledger write: the pure-function preview, the build cross-check and all report-only breakdowns run BEFORE the single
+  fish.score call, and the cross-check reproduced the frozen events_b1b.csv bit for bit (2,188 kept rows, identical
+  keys, max abnormal diff 0.0). Verified (C-012/C-050): exactly ONE B1b row in fishing/ledger.csv (156 lines now, was
+  155), holdout b2/px_acn_holdout.parquet mtime unchanged (2026-11-05 21:42) and never read, no survivor minted, PREREG
+  sha256 (2e2c...c07d) + snapshot intact. No frozen PREREG / SURVIVORS entry / prior ledger row / holdout touched.
+- progress (2026-11-28, mandatory audit done, round 1): pinned the 12 scored/frozen/reused files by sha256
+  (audit-b1b/r1/SHAS.txt) and wrote the threat model (audit-b1b/r1/THREAT-MODEL.md), then ran four fresh-context
+  auditors on the canonical axes read verbatim (correctness from audit-convergence, plus quant-harness/axes/ look-ahead,
+  stats-validity, blind-replication) and a false-positive evaluator, each barred from the locked holdout and from any
+  pre-2023 month. Recorded `audit-ledger record keranos-b1b-insider-flow 1 --real 3 --latent 0 --fp 0 --budget 3`
+  (rounds=1 budget=3 clean_streak=0 state=CONTINUE). Verdict-affecting findings ZERO: correctness, look-ahead, stats and
+  blind each reproduced the FAIL bit for bit (independent rho -0.0042, company-block p 0.5692; 0 ordering inversions and
+  entry strictly after Data_Entrega, robust to +/-1-day entry and the -60..+90 event-date curve; the company-block null
+  well-centred at obs -0.14 sd, 0/141 leave-one-company removals cross the 0.02 bar, within-company split a coin flip
+  t 0.39; blind rebuild to the digit, max abnormal diff 5e-7). The false-positive evaluator returned REAL=3 LATENT=0
+  PLAUSIBLE=0 FALSE-POSITIVE=0, all documentation-class, none verdict-affecting: (1) the frozen PREREG universe line
+  says "financial firms out" but the reused B1/B2 filter is liquidity-only (panel holds ITUB4/BBAS3/BBDC4/ITSA4; F32
+  bounds it, rho stays -0.0092; PREREG frozen, NOT edited); (2) the stratified null returned 1.0 by construction (every
+  root has a unique ref-month set -> singleton strata), contradicting the PREREG/BUILD "two nulls almost agree" claim
+  and voiding the near-bar tie-breaker for this irregular-filing panel (recorded in RESULTS, not back-written); (3) a
+  RESULTS 63-day sign word (fixed). Decision D-106: close the audit at round 1 (FAIL / no survivor, documentation-only
+  findings change no number, two clean rounds unreachable within budget 3 for a frozen FAIL; the E14 D-025 / X2 D-003
+  precedent; a budget extension is the operator's call, C-097). Folded the audit into b1b/RESULTS-B1b.md and recorded
+  the B1b row in research/INDEX.md. Verified (C-012/C-050): holdout b2/px_acn_holdout.parquet mtime unchanged
+  (2026-11-05 21:42) and never read, fishing/ledger.csv still 156 lines (the audit mints no row), frozen PREREG-B1b
+  sha256 2e2c...c07d + snapshot intact. No frozen PREREG / SURVIVORS entry / ledger row / prior DECISIONS entry edited.
+  Files: audit-b1b/r1/{SHAS.txt, THREAT-MODEL.md, correctness/FINDINGS.md, lookahead/FINDINGS.md, stats/FINDINGS.md,
+  blind/FINDINGS.md, fp/EVAL.md + per-axis recompute scripts}.
+- next: none. T-024 (B1b) is DONE — FAIL / no survivor / near-zero within-company reversal flow, audit-confirmed round
+  1, recorded in INDEX. The one-thesis slot is now FREE. The next ready agent task is the P-001 idea queue; do NOT start
+  it in the same run that closes T-024 (one-thesis cadence). Candidate future harness change (not a patch to this frozen
+  run): a lesson beside LESSON 14 that a company-block stratified null collapses to p=1.0 when every company has a
+  unique period-set, plus a guard in fish.block_p_stratified that flags all-singleton strata.
 
 ## Blocked
 
@@ -1930,6 +2023,53 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
 ### T-009 F1 forward read
 - status: blocked until 2027-01-15 | owner: agent
 - next: extend BASE/fishing/forward_f1.py to Dec 2026 and score with the frozen rules.
+
+### T-028 Monthly price download (operator, 2 minutes)
+- status: recurring, first due now | owner: operator (B3 terms: manual browser download, captcha, personal use)
+- why: every forward read waits on prices (lib/price_status.py). On 2026-11-28 the j9 panel ends 2026-11-04, the b1
+  21-day panel ends 2025-12-30, and no raw COTAHIST file is on disk (the ~/Downloads copies are gone, the
+  forward-data/COTAHIST_A2025.TXT link is broken). Without the raw files, no panel can be rebuilt or extended.
+- steps: (1) open the B3 "Cotações históricas" page in a browser, solve the captcha, download COTAHIST_A2026.ZIP
+  (the current-year annual file, cumulative to date); (2) save it under ~/Downloads and unzip it; (3) tell the agent
+  "COTAHIST baixado". The agent re-parses with j9/parse_cotahist_j9.py and runs lib/price_status.py.
+- next: repeat on the first working day of each month. In 2027-01 also download COTAHIST_A2027 for the exits.
+
+### T-029 Combined avoidance book (next thesis shape, after T-025 leaves the slot)
+- status: queued | owner: agent | holdout: locked
+- idea: one pre-registered test of an equal-weight small and mid-cap book that drops the worst quintile of each of a
+  FIXED set of distress signals (E8 coverage, J9 PGFN debt, the X1 flags), scored as one primary against the full
+  universe, with the X1 50% kept-share floor. One test, not one per filter (multiplicity, lib/ledger_bar.py).
+- before signing: lib/power.py on the combined panel; pick a horizon that the MDE supports; the 2021-2022 E8
+  holdout is spent, so the out-of-sample read is the 2026 forward (no in-sample combined score was ever computed).
+- note: T-026 S1 (E8 + J9) is the first slice of this shape; do not score T-029 on the same 2026 rows as T-026
+  without counting it as a further read.
+
+### T-030 Credit hypothesis: solvency signals vs debenture prices (source vetting done, collection blocked)
+- status: blocked (operator decision on terms) | owner: operator, then agent | holdout: n/a
+- idea: E8 coverage and J9 PGFN debt are default-risk signals. In equities they only help to avoid names; on
+  debentures the same signal may price directly (a change in the %PU da Curva or the spread).
+- vetting (2026-11-28, research/sources/DEBENTURES-FACTS.md): ANBIMA free rates hold only 5 days and its terms ban
+  automated tools even for own use (clause 2.4); ANBIMA Feed is paid (R$ 1.144,16/month, hard stop). debentures.com.br
+  (SND) has daily trade prices and %PU da Curva since 1992 and the issuer CNPJ, but it has no terms page, ANBIMA owns
+  it, the trades are B3 (Cetip) registrations, and it says it will shut down (no date). CVM offer datasets (ODbL)
+  give the issuer link and the terms, no prices.
+- operator decisions: (1) collect from debentures.com.br or not: ask ANBIMA in writing / slow one-time backfill under
+  the literal terms / stop; (2) accept the B3-rights uncertainty or not.
+- next (agent, after a yes): measure the overlap of SND issuers (with a subsidiary-to-parent CNPJ map) with the J9
+  roots and the no-trade-day rate BEFORE any PREREG; then lib/power.py on that panel.
+
+### T-026 E8 long-only avoidance book + one stacked J9 filter, forward read
+- status: blocked until 2027-01-15 (first 2026 window completes) | owner: agent | holdout: spent (E8), not used here
+- source: operator request 2026-11-28 ("testa o filtro, e da pra testar mais filtros em cima deste primeiro").
+- spec: BASE/e8/FORWARD-E8-LONGONLY.md (sha256 c1524179...a2b4, snapshot prereg_snapshots/c1524179...a2b4.md,
+  signed 2026-11-28 before any 2026 join). P1 = equal-weight book without the lowest-coverage quintile vs the full
+  universe. S1 = P1 book without the highest J9 debt quintile vs P1. Two reads only, one fish.score row each.
+- progress (2026-11-28): in-sample quintile means were seen BEFORE the freeze (book without Q1 beat the universe on
+  16 of 16 search and holdout dates, +5.9 pp / +4.2 pp, beat BOVA11 on 1 of 9 and 3 of 7). Declared report-only, no
+  evidence. Verified: 0 E8L ledger rows (control: 1 E8-primary row), holdout parquet mtime 2026-11-05 21:42:55.
+  Decision D-110.
+- next: same data prerequisites as T-008 and FORWARD-E8 (COTAHIST 2026/2027 is an operator download, then the
+  extended J9 pipeline). Score P1 and S1 once each with the frozen rules. A third filter needs its own frozen doc first.
 
 ### T-010 X1 pre-registration
 - status: done (2026-11-14) | owner: agent
@@ -2020,21 +2160,82 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
 
 ## Idea queue
 
+### T-025 E7 investment anomaly: fixed-asset investment rate as a cross-sectional return signal (new thesis)
+- status: ready | owner: agent | holdout: locked
+- source: picked 2026-11-28 from the P-001 idea queue, catalog id E7 (DECISIONS-LOG D-107).
+- thesis: a high rate of fixed-asset investment predicts a lower forward 12-month total excess return vs BOVA11, small
+  and mid caps (the investment factor: Titman, Wei and Xie 2004; Cooper, Gulen and Schill 2008; Fama-French CMA).
+  Measure (pinned exactly in the PREREG, not here): net fixed-asset investment = the year-over-year change in
+  (Imobilizado 1.02.03 + Intangivel 1.02.04) over lagged Ativo Total (code 1), on the annual DFP base, dated at
+  DT_RECEB, scored against the J9 12-month total excess return. Primary sign: high investment, lower return. Capex /
+  depreciation (the catalog measure) is a report-only companion, because capex needs a DFC text match (C-068/C-069).
+  It is a cross-sectional annual rank on the J9 grid (the E1/E5/E8/E10 shape), not a rare event, so it clears the
+  50-event floor by construction and avoids the I6 density trap.
+- progress (2026-11-28, picked + inputs verified on disk, signal side only): confirmed on disk (C-012, no return
+  joined, no fish.score, no PREREG signed, holdout mtime unchanged 2026-11-05 21:42). The three account lines live in
+  dfp_cia_aberta_BPA_{con,ind}_{year}.csv inside deep-research/raw/dfp/dfp_cia_aberta_{year}.zip, the annual DFP base
+  the E8 and E10 pipelines read. The 2024 consolidated file holds 938 Ativo Total, 904 Imobilizado, 904 Intangivel
+  (a dense cross-section, far above the 50-floor). The bank/insurer layout reuses 1.02.03/1.02.04 for financial assets
+  (20 and 14 rows); the E10 layout guard already handles it. E7 is otherwise untouched: no e7/ dir, no PREREG-E7, no
+  E7 ledger row. Decision D-107.
+- progress (2026-11-28, distinctness check PASS + event-set characterized, signal side only): ran the mandatory D-099
+  distinctness check and the event-set step. Wrote e7/characterize_events.py (mirrors e10's validated machinery, BPA
+  member, codes 1/1.02.03/1.02.04, layout guard) and e7/EVENT-SET.md (output e7/event_set.json). No return joined, no
+  fish.score, no PREREG signed, holdout mtime unchanged (2026-11-05 21:42), 0 E7 ledger rows. Decision D-108.
+  Distinctness (D-099) PASS, cleaner than D-107 assumed: the implemented E1 scores the cash-flow accrual
+  (ni_ttm − cfo_ttm)/avg_assets, NOT the balance-sheet Sloan form, so its numerator never reads the fixed-asset lines
+  1.02.03/1.02.04 (e1/build_e1.py:145, BUILD-E1 §B item 8). E7 invest vs E1 acc_avg: Pearson 0.106, Spearman 0.065
+  (n 1,825) — near-orthogonal; not an E1 re-measurement (that was E2, dropped D-099). Event set: 1,862 of 1,879 J9
+  events computable, 216 companies, 177-199 per date, floor-50 cleared 3.5x, unique (lr, e) key (LESSON 13 safe).
+  LESSON 16 does NOT bite (t and t-1 from the same filing's ÚLTIMO/PENÚLTIMO, the E10-delta precedent; a first-year
+  filer with no prior comparative drops cleanly, root 02421421). Layout guard mandatory (a bank relabels the codes as
+  financial assets, 0 J9 drops). Winsorize mandatory (positive-skewed, p99 0.69, max 2.27, 0 tiny denominators — real
+  acquisition events). Within-company 45% between (a genuine flow, less trait-like than E10). Verdict at the gate:
+  PROCEED. Hand-reconcile (C-012): root 91333666 2024-05-16 invest 0.0179 matches event_set.json.
+- progress (2026-11-28, PREREG SIGNED): wrote and froze PREREG-E7-investment-anomaly.md (sha256 590f5e28...e94c,
+  snapshot prereg_snapshots/590f5e28...e94c.md per LESSON 19, signature signed_at_utc 2026-11-28T09:14:08Z), signed
+  before any join of the signal with a return. Verified first (C-012/C-050): 0 E7 ledger rows — the one "e7" substring
+  match is inside the E5-primary PREREG hash c48e7f25, not an E7 row; the locked holdout mtime is unchanged
+  (2026-11-05 21:42:55) and was not read; shasum -a 256 reproduces the recorded E10 hash (method confirmed) and the
+  snapshot is byte-identical. It pins the 9 e7/EVENT-SET.md items on the E10 / E1 / E5 template. Two pre-join design
+  choices, each the evidence-protecting option, logged D-109: (1) TOTAL returns in the search, not the EVENT-SET item-7
+  price-only — at the 12-month horizon price-only is a large asymmetric bias (LESSON 6) and the direct analogs
+  X1/E1/E5/E10 all used total returns (mirrors D-051, D-058); (2) DROP the 2023-12-08 near-duplicate date (both select
+  the identical FY2022 cross-section, event_set.json confirms min -0.447537 / max 2.270033 at both), leaving 9
+  effective dates, the E1/E5/E10 precedent (all-10-dates is report-only). The mandatory winsorize is pinned (rate
+  winsorized at 1/99%), but it is near-inert for the rank verdict (it enters only through ties at the two caps), so the
+  raw-rate rho is report-only; the within-company split + circular-shift placebo are mandatory and pre-registered
+  (E7 is 45% between-company, so the within split carries real content, unlike E10). Bar is PREREG-E1/E5/E10/E14/J9
+  verbatim (p_block<0.01, rho>0, same sign each year, holds without top company, >=50 events); FM report-only. No
+  fish.score, no return join, holdout untouched, no frozen PREREG / SURVIVORS / ledger row / prior DECISIONS entry
+  edited.
+- next: write e7/BUILD-E7.md (construction decisions, dated before any code and before any join of the signal with a
+  return, LESSON 21), the e10/BUILD-E10.md analog: the exact invest computation and point-in-time selection, the layout
+  guard and its counter, the winsorize scope (pooled over scored rows) and tie handling, the ativo_tm1<=0 / missing-leg
+  drops and counters, the (root, date) key uniqueness assertion (LESSON 13), the 2023-12-08 drop, the report-only GAP
+  quintile cut / leave-one-out / winsorize mechanics, the within-company demean and circular-shift loop, the J9
+  entry/exit/liquidity reuse, the sector-label normalization, the report-only capex DFC-match attempt (dropped if
+  unreliable), and every missing-input counter. THEN (a later run) build the panel (join the return, verify keys and
+  counts, no fish.score yet), THEN score once through fish.score. Do NOT write BUILD and score in the same run
+  (D-023 / one-step cadence). The 2021-2022 holdout opens only on a search PASS, once. The 6 h agent-work cap started at
+  the signature (2026-11-28T09:14:08Z).
+
 ### P-001 Ideas in BASE/PLAN-alt-signals.md (groups A, B, C, F and the 2026-11 signal catalog)
-- status: the one-thesis slot is FILLED by T-024 (B1b within-company insider-buying flow, picked 2026-11-27 D-100). The
-  prior slot freed when E2 (T-023, picked 2026-11-27 D-098) was dropped at the event-set gate on 2026-11-27 (D-099): E2
+- status: the one-thesis slot is FILLED by T-025 (E7 investment anomaly, picked 2026-11-28, D-107). It was FREE after
+  T-024 B1b within-company insider-buying flow closed 2026-11-28, D-106: FAIL / no survivor, audit-confirmed round 1. The prior slot freed when E2 (T-023, picked 2026-11-27 D-098) was dropped at
+  the event-set gate on 2026-11-27 (D-099): E2
   equals E1 (a FAIL) re-measured, so scoring it is rule-7 tuning. When no scored agent task is ready, the next run picks ONE new
   idea from here, adds it as a new T-NNN, VERIFIES its inputs against the nearest prior test's code (the D-099 lesson:
   read the code, not the catalog prose, before claiming distinctness), signs its pre-registration before any data join,
   and searches it through fish.score. Never two new theses in active flight at once; the E8 forward run (a future
   owner-agent step after the COTAHIST download) is not a new thesis, so it does not count against the slot.
   Exhausted so far: A1, A2, B1, B2, J9, X1, X2 (traits, all FAIL/INCONCLUSIVE); F1, F2 (FII); E1, E5, E10 (traits, FAIL/boundary);
-  E14, I1, I12, I10, D3 (events/flows, done, FAIL/INCONCLUSIVE); E13, I6, I7, I11 (dropped); E2 (dropped D-099 — the SAME
+  E14, I1, I12, I10, D3, B1b (events/flows, done, FAIL/INCONCLUSIVE); E13, I6, I7, I11 (dropped); E2 (dropped D-099 — the SAME
   cash-flow Hribar-Collins accrual as E1, which already FAILED wrong-sign; do NOT re-pick E2 or any annual-vs-TTM
   re-measurement of an accrual); E8 (T-022, solvency rank — the first search+holdout PASS of the program, audit-confirmed
   REAL, but a non-tradeable between-company rank, LESSON 10; forward frozen, parked on operator).
-  In flight: T-024 (B1b within-company insider-buying flow, picked 2026-11-27 D-100). Do NOT pick a second thesis while
-  it is open.
+  In flight: T-025 (E7 investment anomaly, catalog id E7, picked 2026-11-28, D-107; status ready, event-set step next).
+  No second new thesis may start while T-025 is in flight (the one-thesis rule).
   CONTAMINATED, do NOT pick as a fresh pre-registration (signal already joined with returns, report-only inside the J9 test
   2026-11-10, so rule 1 / hard constraint 2 forbids a clean prereg): K1 (-new PGFN registrations, 3 files / assets, J9-K1 row
   p_block ~0.046-0.068) and J10 (-new FGTS + social-security registrations / assets, J9-J10 row p_block ~0.15). The whole

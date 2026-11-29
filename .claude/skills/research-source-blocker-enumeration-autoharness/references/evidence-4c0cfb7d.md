@@ -1,0 +1,1 @@
+research/sources/DEBENTURES-FACTS.md lists three independent blockers as separate open questions. research/DECISIONS-LOG.md D-112 logs agent decision to enumerate blockers separately. keranos/docs/blocked-sources.md registers the source as blocked+pending with per-axis decision states.

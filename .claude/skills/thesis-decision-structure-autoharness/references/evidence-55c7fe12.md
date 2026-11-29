@@ -1,0 +1,1 @@
+D-111 (agent, by delegation, on the operator's request 2026-11-28 "faça tudo isso") ADOPT four method gates and record two data facts

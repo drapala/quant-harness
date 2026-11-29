@@ -32,14 +32,20 @@ B3 COTAHIST files that the operator downloads by hand (personal use, never uploa
    result, no holdout for a non-survivor or for a spec changed after the freeze, prefer a forward test, sign a
    pre-registration only before any data join). Hard stops that still go to the operator: money or paid data, B3
    COTAHIST downloads, anything public. One new thesis in flight at a time.
+11. Before you sign a pre-registration, run `lib/power.py` on the signal panel and `lib/ledger_bar.py` on the ledger,
+   and paste both outputs into the PREREG (LESSON 23). Do not sign a thesis whose plausible effect is below the MDE.
+   At the build step, run `lib/return_state.py` on the panel and apply the missing-input rule the PREREG fixed
+   (LESSON 22). Every PREREG fixes an operational long-only read (LESSON 10, templates/PREREG.md).
 
 ## Where things live
 
 | What | Where |
 |---|---|
 | Signal data (CCEE, CVM, RFB, PGFN, ...) | keranos mirrors, `gs://keranos-lake/`, and `keranos/out/nowcast-spike/` (spike copies) |
-| Search prices 2023-2025 | `~/Downloads/COTAHIST_A2023..A2025.TXT` |
+| Search and forward prices | parsed panels `nowcast-spike/j9/px.parquet` and `b1/px_acn.parquet`; raw COTAHIST files go to `~/Downloads` (T-028, monthly). `lib/price_status.py` shows coverage |
 | Locked holdout prices 2015-2022 | `keranos/out/nowcast-spike/fishing/holdout-data/` (sha256 in MANIFEST.txt) |
 | Task queue (agents and operator) | `research/TASKS.md`; unattended runs log to `~/.local/state/quant-harness/` |
 | Search ledger (every try) | `keranos/out/nowcast-spike/fishing/ledger.csv` (move here when the running jobs end) |
+| Method tools | `lib/power.py` (MDE before signing), `lib/ledger_bar.py` (global bar), `lib/return_state.py` (unknown inputs), `lib/price_status.py` |
+| Practical rules for real use | `research/PRACTICAL-RULES.md` |
 | Skills made from these lessons | `~/.claude/skills/permutation-test-validation`, `~/.claude/skills/stock-event-study-car` |

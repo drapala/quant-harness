@@ -144,3 +144,28 @@ the result is tuning on the same data (rule 7) and a change to a frozen spec (ru
 deviation. Keep the DESIGN-literal result unquantified rather than re-run and adopt the better p. Lean on a verdict that
 does not rest on the filter (here the X-A company trait, robust to the 7 events). Round 2 of the X2 audit found this
 (blind replication). The self-check and FIXES-r1 recorded the filter as a neutral fix, not a deviation.
+
+## 22. A missing input is "unknown", not zero (rules 4 and 11)
+
+The J9 pipeline computes the total return from prices plus Yahoo dividends. When Yahoo has no record for a name
+(65 tickers, mostly delisted by 2023), the total return silently equals the price return, which reads "no dividend
+paid". In the E8 holdout 239 of 1,298 scored rows (18.4%) were in this state, and they skew to low coverage and low
+return, so the headline rho +0.2463 fell to +0.2137 once they were set apart (D-096). In the J9 search panel the same
+state holds 167 of 1,879 rows (8.9%). The audit found it after the result. `lib/return_state.py` now gives every row a
+state (complete, truncated, dividends_unknown, missing) and fails when a scored row has unknown dividends and the
+pre-registration did not fix its handling. The same rule holds for any input: a value you could not look up is a state
+of its own, never the neutral value of the field.
+
+## 23. Check the power before you sign: most effects on the 12-month grid are invisible (rules 1 and 11)
+
+`lib/power.py` simulates the company-block test on the real signal panel with return noise taken from earlier panels
+of the same grid. On the J9 grid (about 200 companies, 9 to 10 dates, 12-month windows) the minimum detectable effect
+at 80% power and the 0.01 bar is a correlation of about 0.15 to 0.20 (E8, E10 and J9 panels). The observed effects of
+E10 (0.085) and J9 (0.049) sat far below it, so INCONCLUSIVE was the likely outcome before any return was joined. E8
+(0.245) was above it and passed. On the I10 panel (21-day windows, a signal that changes fast) the MDE is about 0.10,
+and it stays at 0.10 under the 12-month noise profile, so the gain comes from the low persistence of the signal,
+not from the return horizon alone. A synthetic monthly grid with such a signal over 3 years reaches 0.05. Typical
+published factor effects are 0.03 to 0.08, so a slow trait on the 12-month grid cannot pass. Run the power check on the
+signal panel before signing. When the plausible effect is below the MDE, change the design (a fast signal, a shorter
+horizon, more dates, a larger universe) or drop the thesis. Use at least 999 permutations: with 199, a 0.01 bar allows
+zero permuted hits and the test runs near 0.005 (the first power run had this error; a fresh-context review found it).
