@@ -2209,16 +2209,42 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   verbatim (p_block<0.01, rho>0, same sign each year, holds without top company, >=50 events); FM report-only. No
   fish.score, no return join, holdout untouched, no frozen PREREG / SURVIVORS / ledger row / prior DECISIONS entry
   edited.
-- next: write e7/BUILD-E7.md (construction decisions, dated before any code and before any join of the signal with a
-  return, LESSON 21), the e10/BUILD-E10.md analog: the exact invest computation and point-in-time selection, the layout
-  guard and its counter, the winsorize scope (pooled over scored rows) and tie handling, the ativo_tm1<=0 / missing-leg
-  drops and counters, the (root, date) key uniqueness assertion (LESSON 13), the 2023-12-08 drop, the report-only GAP
-  quintile cut / leave-one-out / winsorize mechanics, the within-company demean and circular-shift loop, the J9
-  entry/exit/liquidity reuse, the sector-label normalization, the report-only capex DFC-match attempt (dropped if
-  unreliable), and every missing-input counter. THEN (a later run) build the panel (join the return, verify keys and
-  counts, no fish.score yet), THEN score once through fish.score. Do NOT write BUILD and score in the same run
-  (D-023 / one-step cadence). The 2021-2022 holdout opens only on a search PASS, once. The 6 h agent-work cap started at
-  the signature (2026-11-28T09:14:08Z).
+- progress (2026-11-28, BUILD-E7 written): wrote e7/BUILD-E7.md, the construction-decisions doc, dated before any
+  code and before any join of the signal with a return (LESSON 21), the e10/BUILD-E10.md analog. It pins every
+  construction rule under the frozen PREREG-E7 (sha256 590f5e28...e94c): the exact invest arithmetic and point-in-time
+  selection reused from e7/characterize_events.py (root, read, pick, to_float, load_store, panel_e7), the layout guard
+  and its counter (0 J9 drops), the pooled winsorize over the scored panel (p1/p99 recomputed per panel so no search
+  percentile leaks into the holdout; the raw rate is report-only, the one place E7 inverts E5), NO minimum-base floor
+  (0 tiny denominators, the E10 debt floor has no analog), the (root,date) key uniqueness assertion (LESSON 13), the
+  2023-12-08 drop (199 computable rows), the report-only GAP / leave-one-out / sector / asset-growth reads, the
+  within-company demean and circular-shift placebo on -invest_winsorized, and every missing-input counter (17
+  non-computable: 14 lagged-asset, 3 no-DFP). The capex companion stays report-only, dropped if its DFC match fails a
+  hand-reconcile (C-068/C-069). Verified first (C-012/C-050): 0 E7 ledger rows (controls ,E10- / ,E1- each 1 over 155
+  tries), holdout mtime unchanged 2026-11-05 21:42:55. No fish.score, no return join, no frozen artifact edited.
+  Decision D-113.
+- progress (2026-11-29, panel built + verified): wrote e7/build_e7.py (BUILD-E7 section J step 1, the
+  e10/build_e10.py analog) and ran it. It joins the J9 12-month total excess return (ret_total - bova) but calls NO
+  fish.score and reads NO holdout. Output e7/events_e7.csv (one row per J9 event, drop_reason on the 216 non-scored)
+  and e7/build_e7_counts.json. Verified (C-012): the panel reconciles with event_set.json bit for bit. 1,879 events =
+  17 non-computable (14 lagged Ativo Total missing or <= 0, 3 no DFP delivered <= E; events_no_cnpj 0, individual 0,
+  bank/insurer layout 0) + 199 on the dropped 2023-12-08 near-duplicate date + 0 no-return + 1,663 scored over 214
+  companies. The 9 effective dates carry 198/193/188/184/185/177/182/177/179 scored names (thinnest 177, about 3.5x the
+  50-floor), matching per_date_counts_primary exactly. The pooled winsorize over the scored panel caps at p1 -0.18452
+  and p99 0.66621 (near the event-set 0.692849 of the 10-date panel), 13 rows clipped low and 17 high, near-inert for
+  the rank (signal == -invest_w on every scored row). Max invest 2.270033 (root 05197443, 2023-11-30) clips to 0.66621,
+  mid rows untouched. Hand-check root 91333666 2024-05-16: ativo_tm1 58,155,000 / fixed_t 15,474,000 / fixed_tm1
+  14,432,000 / invest 0.0179, equal to event_set.json. Every scored (lr, e) key unique (fish.block_p will not raise,
+  LESSON 13), no orphan invest row. Verified first (C-050): 0 E7 ledger rows (anchor ,E7-, positive controls ,E10- and
+  ,E1- each 1), holdout b2/px_acn_holdout.parquet mtime unchanged 2026-11-05 21:42:55. Decision D-114. No fish.score
+  ran, no return join under a changed spec, no frozen PREREG / SURVIVORS / ledger row / holdout touched.
+- next: score once through fish.score (e7/score_e7.py, a LATER run, never the same run as this build, D-023 one-step
+  cadence): one fish.score(name="E7-primary", family="E7", rows, returns="total", n_perm=2000, seed=11) over the 1,663
+  scored rows of e7/events_e7.csv (signal already -invest_w), the verdict read off the returned dict (BUILD-E7 items 14,
+  16; FM report-only), the mandatory trap-defense reads (within-company split + circular-shift placebo, items 18-20),
+  the report-only reads (items 21-31), then e7/RESULTS-E7.md with the verdict and every count. THEN the mandatory
+  fresh-context audit (AGENTS rule 6) before any result claim and before the research/INDEX.md row. Verify exactly one
+  new E7 ledger row (anchor ,E7-) and the holdout mtime unchanged after the call (C-050). The 2021-2022 holdout opens
+  only on a search PASS, once. The 6 h agent-work cap started at the signature (2026-11-28T09:14:08Z).
 
 ### P-001 Ideas in BASE/PLAN-alt-signals.md (groups A, B, C, F and the 2026-11 signal catalog)
 - status: the one-thesis slot is FILLED by T-025 (E7 investment anomaly, picked 2026-11-28, D-107). It was FREE after

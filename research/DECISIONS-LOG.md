@@ -4142,3 +4142,30 @@ The operator can override any entry; an override is a new entry that cites the o
   fish.score ran, no return joined, no frozen PREREG / SURVIVORS / ledger row / prior DECISIONS entry edited. The build
   (e7/build_e7.py) and the scored run (e7/score_e7.py) are later runs, never the same run as this doc (D-023, the
   one-step cadence). Files: e7/BUILD-E7.md, research/TASKS.md (T-025), research/DECISIONS-LOG.md (D-113).
+
+
+- D-114 (agent, by delegation, 2026-11-29) BUILD the E7 scored panel. Ran e7/build_e7.py (BUILD-E7 section J step 1).
+  T-025, one step. It reconstructs the net fixed-asset investment rate per J9 event from the annual DFP via the frozen
+  e7/characterize_events.py functions (root, read, pick, to_float, load_store, panel_e7), applies the layout guard,
+  joins the J9 12-month total excess return (ret_total - bova), drops the 2023-12-08 near-duplicate date and the
+  non-computable rows, computes the pooled winsorize over the scored panel, asserts the (lr, e) key uniqueness and the
+  no-j9-event count, and writes e7/events_e7.csv and e7/build_e7_counts.json. It calls NO fish.score and reads NO
+  holdout. The join was allowed because the PREREG-E7 was signed before it (2026-11-28T09:14:08Z); the build code is
+  pure extraction under the frozen PREREG (sha256 590f5e28...e94c) and BUILD-E7, so no number in the signed spec is
+  changed. The signed test runs its steps one per run across runs and days by design (build and score are separate
+  runs, D-023), so the elapsed time since the signature is not a bar; running the frozen build is the option that
+  protects the evidence. Verified (C-012): the panel reconciles with e7/event_set.json bit for bit. 1,879 J9 events =
+  17 non-computable (14 lagged Ativo Total missing or <= 0, 3 no DFP delivered <= E; events_no_cnpj 0, individual 0,
+  bank/insurer layout 0) + 199 on the dropped 2023-12-08 date + 0 no-return + 1,663 scored. The 9 effective dates carry
+  198/193/188/184/185/177/182/177/179 scored names (thinnest 177, about 3.5x the 50-floor), matching per_date_counts
+  exactly. The winsorize is near-inert: p1 -0.18452, p99 0.66621 (near the event-set 0.692849 of the 10-date panel; the
+  scored 9-date panel caps 13 rows at the low tail and 17 at the high tail). The max invest 2.270033 (root 05197443,
+  2023-11-30) clips to 0.66621 and signal -0.66621; a mid row is untouched; signal == -invest_w on every scored row.
+  The smallest-base row (root 91333666, 2024-05-16) hand-checks: ativo_tm1 58,155,000, fixed_t 15,474,000, fixed_tm1
+  14,432,000, invest 0.0179, equal to event_set.json. Every scored (lr, e) key unique (fish.block_p will not raise,
+  LESSON 13), no orphan invest row. Verified first (C-050): 0 E7 ledger rows (anchor ,E7-, positive controls ,E10- and
+  ,E1- each 1), holdout b2/px_acn_holdout.parquet mtime unchanged 2026-11-05 21:42:55. No fish.score ran, no frozen
+  PREREG / SURVIVORS / ledger row / prior DECISIONS entry edited. The scored run (e7/score_e7.py, the one fish.score
+  call) is the next run, never the same run as this build (D-023, the one-step cadence), then the mandatory
+  fresh-context audit before any result claim. Files: e7/build_e7.py, e7/events_e7.csv, e7/build_e7_counts.json,
+  research/TASKS.md (T-025), research/DECISIONS-LOG.md (D-114).
