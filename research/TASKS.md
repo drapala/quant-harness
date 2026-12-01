@@ -2161,7 +2161,7 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
 ## Idea queue
 
 ### T-025 E7 investment anomaly: fixed-asset investment rate as a cross-sectional return signal (new thesis)
-- status: ready | owner: agent | holdout: locked
+- status: done (2026-11-30, FAIL, audit-confirmed round 1) | owner: agent | holdout: locked
 - source: picked 2026-11-28 from the P-001 idea queue, catalog id E7 (DECISIONS-LOG D-107).
 - thesis: a high rate of fixed-asset investment predicts a lower forward 12-month total excess return vs BOVA11, small
   and mid caps (the investment factor: Titman, Wei and Xie 2004; Cooper, Gulen and Schill 2008; Fama-French CMA).
@@ -2237,17 +2237,154 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   LESSON 13), no orphan invest row. Verified first (C-050): 0 E7 ledger rows (anchor ,E7-, positive controls ,E10- and
   ,E1- each 1), holdout b2/px_acn_holdout.parquet mtime unchanged 2026-11-05 21:42:55. Decision D-114. No fish.score
   ran, no return join under a changed spec, no frozen PREREG / SURVIVORS / ledger row / holdout touched.
-- next: score once through fish.score (e7/score_e7.py, a LATER run, never the same run as this build, D-023 one-step
-  cadence): one fish.score(name="E7-primary", family="E7", rows, returns="total", n_perm=2000, seed=11) over the 1,663
-  scored rows of e7/events_e7.csv (signal already -invest_w), the verdict read off the returned dict (BUILD-E7 items 14,
-  16; FM report-only), the mandatory trap-defense reads (within-company split + circular-shift placebo, items 18-20),
-  the report-only reads (items 21-31), then e7/RESULTS-E7.md with the verdict and every count. THEN the mandatory
-  fresh-context audit (AGENTS rule 6) before any result claim and before the research/INDEX.md row. Verify exactly one
-  new E7 ledger row (anchor ,E7-) and the holdout mtime unchanged after the call (C-050). The 2021-2022 holdout opens
-  only on a search PASS, once. The 6 h agent-work cap started at the signature (2026-11-28T09:14:08Z).
+- progress (2026-11-30, scored once): wrote e7/score_e7.py and ran it (outputs e7/results_e7.json, e7/RESULTS-E7.md),
+  the one fish.score call (E7-primary, family E7, returns total, n_perm 2000, seed 11) over the 1,663 scored rows of
+  e7/events_e7.csv. VERDICT FAIL (BUILD-E7 item 16), pending the mandatory fresh-context audit. rho 0.0042 (<= 0.02)
+  and company-block p 0.4508 (>= 0.05) both trip the FAIL rule; years_same_sign False, rho_without_top -0.0038 (top
+  00242184), stratified block p 0.2129, FM report-only 0.0038 / p 0.4816, 1663 events / 214 companies / 9 dates. The
+  investment anomaly does not reproduce; no survivor. The report-only reads agree (no edge, mostly wrong sign): quintile
+  GAP -13.53 pp (low-invest firms did WORSE, opposite the anomaly), within rho_within 0.0701 sits below the
+  circular-shift placebo max |rho| 0.0863 (no within-company timing signal), asset-growth companion (item 30) rho
+  -0.0529 wrong-sign. The capex/depreciation companion (item 31) is DROPPED (no reliable DFC free-text line, C-068/C-069;
+  the PREREG "Report only" allows it). Matches the modest prior: the power MDE is ~0.15-0.20 on the 12-month grid vs the
+  observed 0.0042 (LESSON 23), and six prior cross-sectional traits produced no tradeable rank. Decision D-115. Verified
+  (C-050): exactly one new E7 ledger row (anchor ,E7-, logged 2026-11-30T00:15:05; positive controls ,E10- and ,E1- each
+  1), holdout b2/px_acn_holdout.parquet mtime unchanged 2026-11-05 21:42:55 before and after. No re-run (rule 7), no
+  holdout opened (hard constraint 1), no fish.py or frozen artifact edited; the one ledger row is an append by
+  fish.score, not an edit.
+- progress (2026-11-30, mandatory audit done, round 1): pinned the 10 audited files by sha256 (audit-e7/r1/SHAS.txt,
+  all intact; PREREG-E7 + snapshot both 590f5e28...e94c), wrote audit-e7/r1/THREAT-MODEL.md, ran four fresh-context
+  auditors on the canonical axes read verbatim (correctness from audit-convergence + quant-harness axes/ look-ahead,
+  stats-validity, blind-replication) and a false-positive evaluator, each barred from the locked holdout and from
+  fish.score / score_e7.py. Recorded `audit-ledger record keranos-e7-investment 1 --real 1 --latent 0 --fp 0
+  --budget 3` (rounds=1 state=CONTINUE). correctness / stats / look-ahead ZERO, each reproduced the FAIL bit for bit
+  (rho 0.0042, p 0.4508; null well-centred mean -0.00206 and variable-n conservative; no leave-one-company/sector
+  removal crosses the bar, LOO max rho 0.0192; GAP block-bootstrap 95% CI [-24.17,-1.27] pp fully negative; within
+  rho 0.0701 inside the placebo band 0.0863). One REAL finding (blind, MEDIUM, verdict-preserving, FP-confirmed REAL
+  and not verdict-affecting): the shared primitive locks the con/ind basis ONCE per company instead of per-filing
+  (e7/characterize_events.py:229), misvaluing 3 J9 companies (the top company 00242184 uses stale FY2022-con invest
+  0.3215 vs point-in-time-correct FY2023-ind 0.0876) and falsifying the pre-registered '0 individual-basis rows' count
+  (should be 9); it INFLATED the edge (spec-correct rho 0.0014, p 0.4713), so fixing it makes the FAIL more robust. Not
+  re-run, no frozen file edited (rule 7, LESSON 21), holdout untouched (mtime 2026-11-05 21:42:55). Audit closed at
+  round 1 (two clean rounds unreachable for a frozen FAIL; operator's call to extend, C-097). Decision D-116. Folded
+  into e7/RESULTS-E7.md + the research/INDEX.md E7 row. Queued T-031 (shared-primitive fix + prior-test re-check).
+- next: none. T-025 (E7) is done — FAIL / no survivor / near-zero rank, audit-confirmed round 1, recorded in INDEX.
+  The one-thesis slot is free. Next ready agent task: T-031 (shared basis-primitive fix + prior-test re-check, method
+  work, not a thesis), then the P-001 idea queue when no scored task is ready. Do NOT start a new P-001 thesis in the
+  same run that closes E7.
+
+### T-031 Fix the shared point-in-time basis primitive (per-filing, not per-company) and re-check the prior tests
+- status: ready | owner: agent | holdout: n/a (search-side re-check only; no holdout opens)
+- source: E7 audit round 1 finding (D-116, blind-replication axis, FP-confirmed REAL). METHOD work, not a new thesis,
+  so it does NOT fill the one-thesis slot (the E8-forward precedent).
+- defect: the shared basis selection locks 'consolidated else individual' ONCE per company
+  (`basis = "con" if store.get((cnpj,"con")) else "ind"`, then base_ref among that one basis), whereas every
+  E-family PREREG pins a PER-FILING choice ('the latest annual DFP delivered on or before E, consolidated else
+  individual'). A company whose latest filing is individual-only gets a stale consolidated base or is dropped. In
+  production code at x1/build_fundamentals.py:122, e5/characterize_events.py:216, e7/characterize_events.py:229,
+  e8/characterize_events.py:254, e10/characterize_events.py:224 (grep-confirmed 2026-11-30; verify E1 and any other
+  load_store user too). In E7 it hit 3 J9 companies and INFLATED the apparent edge (rho 0.0042 -> 0.0014 corrected),
+  verdict-safe there.
+- scope: (1) fix the per-filing basis selection in the shared primitive going FORWARD (a correctness fix, not a result
+  re-tune); (2) re-check each prior test's SEARCH side under the corrected basis and report whether it moves any
+  verdict. Frozen test files stay the pinned record; the re-check runs in a fresh scratch copy, never edits a frozen
+  artifact, never calls fish.score to mint a row, never opens a holdout.
+- HARD STOP: E8 is the arc's only search+holdout PASS and its one-shot 2021-2022 holdout is already SPENT (cannot be
+  re-run). So the E8 re-check is search-side only; if the corrected basis materially changes E8's search standing, set
+  owner: operator with the exact finding and STOP (money-relevant, AGENTS rule 10 hard stop). Do not act on it.
+- progress (2026-11-30): wrote the corrected per-filing basis primitive BASE/lib/pit_basis.py
+  (`pick_base_filing(store, cnpj, e_iso) -> (basis, base_ref, rows)`) and the unit check BASE/lib/test_pit_basis.py
+  (6 checks, all PASS on system python3, stdlib only, no venv/no data). It picks the latest annual DFP reference year
+  delivered on or before E across BOTH bases, then consolidated else individual for THAT reference year — the PREREG
+  wording. The load-bearing check test_individual_only_latest reproduces the D-116 case (company 00242184): the
+  corrected primitive returns the point-in-time-correct FY2023 individual filing, while the asserted-in-test per-company
+  lock would have used the stale FY2022 consolidated base. Confirmed first (C-012) that e7/e8/e10 share the identical
+  selection block and the `{receb, rows}` slot shape and x1 factors the same lock into basis_of(), so the one pure
+  function is a genuine drop-in across all four (the row-tuple shape stays opaque to it: x1 5-tuple, E-family 6-tuple).
+  The frozen per-test characterize_events.py / build_fundamentals.py copies were NOT edited (they are the pinned record
+  of what each test scored). No fish.score ran, no return joined, no ledger row, no holdout opened. Decision D-117.
+- progress (2026-11-30, E8 re-check done): wrote BASE/e8/t031-recheck/recheck_e8_basis.py (scratch) and re-ran the E8
+  SEARCH side only under the corrected basis. It feeds pick_base_filing's chosen filing to the FROZEN panel_e8 via a
+  one-filing mini-store, so every downstream step (pick, coverage, layout guard, delta) is frozen code; the primary
+  stats reproduce fish.score inline (fish.score NEVER called). Three sanity ties hold first (C-012): the LOCK rebuild
+  reproduces the frozen events_e8.csv scored set bit for bit (1624 rows, identical keys, max |signal diff| 0.0) and the
+  frozen results_e8.json fish_score (rho 0.2446, p_block 0.0005, same True, rho_wo_top 0.2336). The corrected basis
+  changes 10 events over 3 companies: 2 events of 43776517 the lock wrongly dropped as "no-dfp" (locked to con while no
+  consolidated was delivered <= E, individual was) are recovered as scored, and 7 scored events of 00242184/03847461
+  re-point con->ind to the point-in-time-correct later base_ref. Verdict-safe: E8 goes events 1624->1626, rho
+  0.2446->0.2453, company-block p 0.0005 (unchanged), same-sign True, rho_wo_top 0.2336->0.2342, PASS->PASS. NOT a
+  material change, so the HARD STOP did NOT fire and nothing escalates -- the E8 edge STRENGTHENS slightly, the opposite
+  of E7 where the same lock INFLATED a near-zero edge (0.0042->0.0014); the E8 PASS does not rest on the basis defect.
+  No fish.score, no ledger row, no return joined for a scored run, no holdout opened (b2/px_acn_holdout.parquet
+  untouched), no frozen e8 artifact edited. Decision D-118. Files: e8/t031-recheck/{recheck_e8_basis.py,
+  RECHECK-E8-basis.json, RECHECK-E8-basis.md}.
+- progress (2026-11-30, X1 re-check done): wrote BASE/x1/t031-recheck/recheck_x1_basis.py (scratch) and re-ran the X1
+  SEARCH side under the corrected basis. It rebuilds the WHOLE X1 pipeline (fundamentals -> 7 red flags -> GAP +
+  company-block p + item-23 verdict); the corrected basis is picked from a DFP-only VIEW of the store (X1's store holds
+  BOTH DFP and ITR, unlike the DFP-only E-family store, so an unfiltered store would pick a quarterly ITR year as the
+  annual base), then fed to the frozen build_fundamentals.panel through a one-basis mini-store, so every downstream step
+  incl. the basis-sensitive flags F2/F3/F4/F7 is frozen code. fish.score reproduced inline (NEVER called). Three sanity
+  ties hold bit for bit first (C-012): LOCK fundamentals == frozen x1/fundamentals.csv (1879 rows, 0 field diffs), LOCK
+  flags == frozen x1/flags.csv (0 diffs), LOCK score == frozen results_x1.json (rho 0.1479, p_block 0.0005, GAP
+  +4.987pp, min_share 0.3352, INCONCLUSIVE). RESULT verdict-safe: the corrected basis flips 10 events over 3 companies
+  con->ind (00242184 the E7 top name, 4 events; 03847461, 3; 43776517, 3 early events the lock dropped as "no DFP
+  delivered <= E" while individual was delivered, all recovered -- the E8 recovery class) and 11 events change a
+  flag/n_flags (8 of them via the F2/F7 per-date quintile boundary shifting, not a basis change on that event). X1 goes
+  rho 0.1479->0.1465, GAP +4.987->+4.896pp, p_block 0.0005 (unchanged), gap_year all still > 0, min_share 0.3352
+  (unchanged), INCONCLUSIVE -> INCONCLUSIVE. The correction DEFLATES the edge slightly (the E7 direction, where the lock
+  inflated it), and X1's INCONCLUSIVE rests on min_share 0.335 < the 0.50 PASS floor (structural, the F1+F2+F7 per-date
+  quintiles), which the correction does not move. X1 is not a search+holdout PASS, so no E8 money hard stop and no
+  FAIL/boundary flip, so nothing escalates. No fish.score, no ledger row (X1-primary stays 1), no holdout opened
+  (b2/px_acn_holdout.parquet mtime 2026-11-05 unchanged), no frozen x1 artifact edited (mtimes stay 2026-11-15).
+  Decision D-119. Files: x1/t031-recheck/{recheck_x1_basis.py, RECHECK-X1-basis.json, RECHECK-X1-basis.md}.
+- progress (2026-11-30, E1 re-check done): wrote BASE/e1/t031-recheck/recheck_e1_basis.py (scratch). KEY FACT confirmed
+  first (C-012): E1 does NOT run its own load_store / basis lock -- its point-in-time basis is INHERITED from
+  x1/fundamentals.csv (build_e1.py:17-18, characterize_events.py:48). So the defect lives one level up in
+  x1/build_fundamentals.basis_of, already corrected by the X1 re-check (D-119) into fundamentals_corrected.csv. The E1
+  re-check is a clean swap: LOCK rebuilds the accruals scored panel from frozen x1/fundamentals.csv, CORRECTED from
+  fundamentals_corrected.csv; build_e1.main is replicated verbatim (can't call it, it writes the frozen events_e1.csv),
+  item-14 bar + fish.score math reproduced inline (fish.score NEVER called). Four sanity ties hold bit for bit (C-012):
+  (1) LOCK rebuild == frozen events_e1.csv scored set (1633 rows, keys equal, max |signal|/|excess| diff 0.0); (2) LOCK
+  rebuild from fundamentals_lock.csv == same set; (3) frozen x1/fundamentals.csv == fundamentals_lock.csv byte-identical
+  (bridge, re-verified independently); (4) LOCK stats == frozen results_e1.json fish_score (rho -0.1081, p_block 0.987,
+  same_sign False, rho_wo_top -0.0944, top 01599101, companies 215, events 1633). RESULT verdict-safe: the corrected
+  basis changes the same 10 events / 3 companies the X1 re-check found (00242184, 03847461, 43776517). E1 goes events
+  1633->1637 (4 recovered; one 43776517 recovery lands on the DROP_DATE and stays unscored), rho -0.1081->-0.1067,
+  p_block 0.987->0.9855 (still ~1), same_sign False, rho_wo_top -0.0944->-0.093, FAIL->FAIL. E1 FAILS decisively both
+  ways (wrong sign + p near 1; both FAIL legs rho<=0.02 and p>=0.05 fire); the correction deflates the edge toward zero
+  (the E7/X1 direction, lock inflated it). E1 is not a search+holdout PASS, so no E8 money hard stop, no FAIL/boundary
+  flip, nothing escalates. No fish.score, no ledger row (E1 rows stay 1), no holdout opened (b2/px_acn_holdout.parquet
+  mtime 2026-11-05 unchanged), no frozen e1 artifact edited (mtimes stay 2026-11-20). Decision D-120. Files:
+  e1/t031-recheck/{recheck_e1_basis.py, RECHECK-E1-basis.json, RECHECK-E1-basis.md}.
+- progress (2026-11-30, E5 re-check done): wrote BASE/e5/t031-recheck/recheck_e5_basis.py (scratch, the E8
+  template) and re-ran the E5 SEARCH side only under the corrected basis. Confirmed first (C-012): E5 runs its OWN
+  load_store + per-company lock in characterize_events.panel_e5:216 (unlike E1, which inherits from x1/fundamentals.csv),
+  and the E5 store is DFP-only, so pick_base_filing is a direct fit with no DFP-only view step. The build loop
+  replicates build_e5.main (signal = -divergence); the item-14 bar + fish.score math are reproduced inline (fish.score
+  NEVER called). Three sanity ties hold bit for bit (C-012): the LOCK rebuild reproduces the frozen events_e5.csv scored
+  set (1654 rows, identical keys, max |signal diff| 0.0) and the frozen results_e5.json fish_score (rho -0.0302, p_block
+  0.8166, same_sign True, rho_wo_top -0.0231, top 12528708). The corrected basis changes the SAME 10 events over 3
+  companies the X1 (D-119) and E1 (D-120) re-checks found: 00242184 4 scored events con->ind (base_ref 2022->2023,
+  signal 1.0490->0.0590, stale FY2022 consolidated -> point-in-time-correct FY2023 individual), 03847461 3 events
+  con->ind that stay non-computable both ways, 43776517 3 early events the lock dropped as "no DFP delivered <= E"
+  recovered on the FY2022 individual DFP (2 newly scored, 1 on DROP_DATE 2023-12-08 stays unscored). Verdict-safe: E5
+  goes events 1654->1656, rho -0.0302->-0.0267, p_block 0.8166->0.7891, same_sign True, rho_wo_top -0.0231->-0.0196,
+  FAIL->FAIL. E5 FAILS decisively both ways (wrong sign + p near 1); the correction deflates the edge toward zero (the
+  E7/X1/E1 direction, the lock inflated the apparent magnitude). NOT a material change, NOT a verdict/boundary flip, so
+  the HARD STOP did not fire and nothing escalates. E5 is not a search+holdout PASS, no money hard stop. No fish.score,
+  no ledger row (E5 rows stay 1), no return joined for a scored run, no holdout opened (b2/px_acn_holdout.parquet mtime
+  2026-11-05 unchanged), no frozen e5 artifact edited (mtimes stay 2026-11-21). Decision D-121. Files:
+  e5/t031-recheck/{recheck_e5_basis.py, RECHECK-E5-basis.json, RECHECK-E5-basis.md}.
+- next: re-check E10, the LAST remaining basis-lock user, SEARCH-side only, same method (fresh scratch copy, frozen
+  downstream reused, no fish.score, no holdout read, no frozen edit). E10 is E-family (6-tuple row shape) and runs its
+  own load_store + per-company lock in its characterize_events.py, like E5 and E8 -- confirm the store is DFP-only per
+  test (C-012) before relying on pick_base_filing being a direct fit; the E5/E8 recheck scripts are the direct template.
+  Report whether the corrected basis moves any verdict. E10 is not a search+holdout PASS like E8, so it does not carry
+  the E8 money hard stop, but still set owner: operator if a corrected basis flips any FAIL/boundary verdict. E8
+  (D-118), X1 (D-119), E1 (D-120) and E5 (D-121) are done. When E10 is re-checked, T-031 is done.
 
 ### P-001 Ideas in BASE/PLAN-alt-signals.md (groups A, B, C, F and the 2026-11 signal catalog)
-- status: the one-thesis slot is FILLED by T-025 (E7 investment anomaly, picked 2026-11-28, D-107). It was FREE after
+- status: the one-thesis slot is FREE (T-025 E7 investment anomaly closed 2026-11-30, D-116: FAIL / no survivor, audit-confirmed round 1; T-031 shared-primitive fix is method work, not a thesis). It was last FILLED by T-025 (picked 2026-11-28, D-107), and before that FREE after
   T-024 B1b within-company insider-buying flow closed 2026-11-28, D-106: FAIL / no survivor, audit-confirmed round 1. The prior slot freed when E2 (T-023, picked 2026-11-27 D-098) was dropped at
   the event-set gate on 2026-11-27 (D-099): E2
   equals E1 (a FAIL) re-measured, so scoring it is rule-7 tuning. When no scored agent task is ready, the next run picks ONE new
@@ -2255,13 +2392,14 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   read the code, not the catalog prose, before claiming distinctness), signs its pre-registration before any data join,
   and searches it through fish.score. Never two new theses in active flight at once; the E8 forward run (a future
   owner-agent step after the COTAHIST download) is not a new thesis, so it does not count against the slot.
-  Exhausted so far: A1, A2, B1, B2, J9, X1, X2 (traits, all FAIL/INCONCLUSIVE); F1, F2 (FII); E1, E5, E10 (traits, FAIL/boundary);
+  Exhausted so far: A1, A2, B1, B2, J9, X1, X2 (traits, all FAIL/INCONCLUSIVE); F1, F2 (FII); E1, E5, E7, E10 (traits, FAIL/boundary);
   E14, I1, I12, I10, D3, B1b (events/flows, done, FAIL/INCONCLUSIVE); E13, I6, I7, I11 (dropped); E2 (dropped D-099 — the SAME
   cash-flow Hribar-Collins accrual as E1, which already FAILED wrong-sign; do NOT re-pick E2 or any annual-vs-TTM
   re-measurement of an accrual); E8 (T-022, solvency rank — the first search+holdout PASS of the program, audit-confirmed
   REAL, but a non-tradeable between-company rank, LESSON 10; forward frozen, parked on operator).
-  In flight: T-025 (E7 investment anomaly, catalog id E7, picked 2026-11-28, D-107; status ready, event-set step next).
-  No second new thesis may start while T-025 is in flight (the one-thesis rule).
+  In flight: none (T-025 E7 closed 2026-11-30, D-116). The slot is free for the next P-001 pick when no scored agent
+  task is ready. T-031 (shared basis-primitive fix + prior-test re-check) is method work and does NOT count against
+  the slot (the E8-forward precedent).
   CONTAMINATED, do NOT pick as a fresh pre-registration (signal already joined with returns, report-only inside the J9 test
   2026-11-10, so rule 1 / hard constraint 2 forbids a clean prereg): K1 (-new PGFN registrations, 3 files / assets, J9-K1 row
   p_block ~0.046-0.068) and J10 (-new FGTS + social-security registrations / assets, J9-J10 row p_block ~0.15). The whole
