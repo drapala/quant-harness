@@ -4377,3 +4377,193 @@ The operator can override any entry; an override is a new entry that cites the o
   2026-11-05T21:42), no frozen e5 artifact edited (events_e5.csv/results_e5.json/build_e5.py/score_e5.py/
   characterize_events.py mtimes stay 2026-11-21). Files: BASE/e5/t031-recheck/recheck_e5_basis.py, RECHECK-E5-basis.json,
   RECHECK-E5-basis.md, research/TASKS.md (T-031), research/DECISIONS-LOG.md (D-121).
+
+- D-122 (agent, by delegation, 2026-12-01) RE-CHECK E10's search side under the corrected per-filing basis (T-031,
+  the LAST remaining basis-lock user; with it checked, T-031 is done). Wrote BASE/e10/t031-recheck/recheck_e10_basis.py
+  in a fresh scratch dir, the E5/E8 template (6-tuple rows, the frozen characterize_events.panel_e10 fed a one-filing
+  mini-store). Confirmed first (C-012): E10 runs its OWN load_store + per-company lock in characterize_events.panel_e10
+  line 224 (like E5 and E8, unlike E1 which inherits from x1/fundamentals.csv), and the E10 store is DFP-only (its
+  load_store reads only the dfp_cia_aberta_<year>.zip BPP members), so pick_base_filing is a direct fit with no
+  DFP-only view step (unlike X1). The build loop replicates build_e10.main exactly, including the R$ 10 mi minimum-debt
+  floor and the drop precedence (no-cnpj/non-computable -> date-2023-12-08 -> below-debt-floor -> no-return -> scored),
+  scored signal = -share; the item-15 bar and the fish.score math (pooled Spearman, fish.block_p N=2000 seed=11,
+  by-year sign, leave-top-company-out) are reproduced inline, fish.score NEVER called. Three sanity ties hold first,
+  each bit for bit (C-012): (1) the LOCK rebuild from the raw store == frozen events_e10.csv scored set (1592 rows, keys
+  equal, max |signal diff| 0.0); (2) the LOCK statistics == frozen results_e10.json fish_score (events 1592, companies
+  203, rho 0.0848, p_block 0.0265, years_same_sign False, rho_without_top 0.0721, top_company 38456921); (3) the frozen
+  events_e10.csv scored directly gives the same numbers. RESULT: the corrected basis changes the same 10 events over 3
+  companies the X1 (D-119), E1 (D-120) and E5 (D-121) re-checks found (00242184 4 scored events con->ind, base_ref
+  2022->2023, short-term share 0.0288 -> 0.1263 stale FY2022 consolidated -> point-in-time-correct FY2023 individual;
+  03847461 3 events con->ind base_ref 2023->2024 that stay non-computable both ways, total loans+debentures <= 0;
+  43776517 3 early events the lock dropped as "no DFP delivered <= E", recovered on the FY2022 individual DFP, 2 newly
+  scored and 1 on the DROP_DATE 2023-12-08 stays unscored). Net in E10: scored events 1592 -> 1594, and the corrected
+  events_on_individual_basis count is 10 against 0 under the lock. Under the correction E10 is rho 0.0848 -> 0.0885,
+  p_block 0.0265 -> 0.0215, years_same_sign False, rho_without_top 0.0721 -> 0.0759, verdict INCONCLUSIVE ->
+  INCONCLUSIVE. Decision rule (protect the evidence): E10's search standing is NOT materially changed -- the verdict is
+  identical. The correction STRENGTHENS the edge slightly (the E8 direction, opposite of E5/E1/X1 where the same lock
+  inflated a near-zero edge), but the strengthened p_block 0.0215 is still above the 0.01 PASS bar AND years_same_sign
+  stays False, so E10 cannot become a PASS under the correction no matter how far p_block moves; it is also far from the
+  FAIL legs (rho > 0.02, p_block < 0.05). E10 is not a search+holdout PASS (no holdout was ever opened, E10 is
+  INCONCLUSIVE), so the E8 money hard stop does not apply, and the corrected basis flips no FAIL/boundary verdict, so
+  nothing escalates to the operator. No fish.score, no ledger row (E10 rows stay 1, logged 2026-11-23), no return
+  joined for a new scored run, no holdout opened (b2/px_acn_holdout.parquet mtime stays 2026-11-05), no frozen e10
+  artifact edited (events_e10.csv/build_e10.py mtime 2026-11-22, results_e10.json/RESULTS-E10.md/score_e10.py/
+  characterize_events.py mtime 2026-11-22/23). With E8 (D-118), X1 (D-119), E1 (D-120), E5 (D-121) and E10 (D-122) all
+  re-checked, T-031 is DONE: the shared per-filing basis primitive is corrected going forward (lib/pit_basis.py,
+  D-117), and no prior test's verdict moves under the correction. Files: BASE/e10/t031-recheck/recheck_e10_basis.py,
+  RECHECK-E10-basis.json, RECHECK-E10-basis.md, research/TASKS.md (T-031), research/DECISIONS-LOG.md (D-122).
+
+- D-123 (agent, by delegation, 2026-12-01) PICK the next P-001 thesis for the now-free one-thesis slot (T-031
+  closed the same day; it is method work, not a thesis, so the slot was free). No scored agent task is ready: T-008,
+  T-009 and T-026 are blocked until 2027-01-15; T-005, T-022, T-028 and T-030 are owner:operator; T-029 is queued and
+  waits on the same parked 2026 forward data. So the ready agent task is P-001: pick ONE new idea, add it as a new
+  T-NNN, verify its inputs against the nearest prior test's code, then sign a pre-registration before any join.
+  Candidate first picked by mechanism: E11 (supplier finance / risco sacado, catalog top-15 rank 7), the clearest
+  forensic story (hidden leverage via reverse factoring, the Americanas 2023 case). ELIMINATED on data (the D-099
+  lesson: read the data, not the catalog prose). Enumerated the structured DFP BPP liability tree on disk
+  (dfp_cia_aberta_BPP_{con,ind}_2024.csv). "Fornecedores - Risco Sacado" is a free-text detail line (CD_CONTA
+  2.01.02.01.0x), carried by about 10 filings in 2024, not a standard chart-of-accounts code. The risco-sacado
+  balance lives in the explanatory notes for almost every firm, so a clean structured signal is not on disk. It fails
+  "cheapest clean data" and would need notes parsing (the LESSON 11 trap). Recorded E11 as a notes-only idea, deferred
+  like M6, not dropped. CHOSEN: J6 (catalog J-family), the change in judicial/tax/labor/civil provisions
+  (contingencies) over total assets, as a cross-sectional distress rank at each J9 rebalance date. It is the only
+  J-family id whose data is the on-disk DFP/ITR (J1-J5, J7, J8, J11, J12 need court mirrors that are not on disk; J9
+  and J10 are PGFN, used up). Confirmed on disk and full-universe (C-012): the provisions subtree 2.01.06 (current)
+  and 2.02.04 (non-current) carries "Provisões Fiscais", "Provisões Previdenciárias e Trabalhistas" and "Provisões
+  Cíveis" for about 900 filings each in the 2024 BPP member, and the total-assets denominator (BPA member, account 1)
+  and the J9 grid (j9/events_j9.csv, 1879 events) are present. The same point-in-time machinery as E10 reads it (DFP
+  annual, BPP member, DT_RECEB <= E, latest annual base_ref); only the account set and the assets denominator change,
+  and the shared corrected per-filing basis primitive (lib/pit_basis.py, D-117) applies. Decision rule (protect the
+  evidence): J6 is a genuinely new dimension, distinct from every characterized one (accruals E1/E5, investment E7,
+  coverage E8, short-term-debt share E10), so it is not a rule-7 re-measurement. One overlap to measure, not assume:
+  the change in CURRENT provisions (2.01.06) is part of E1's working-capital accrual, so the characterize step must
+  report the redundancy of J6 against E1 (the E10-vs-E1/E5 precedent); the non-current litigation/tax contingencies
+  (2.02.04) are not in the accrual and carry the distinct economic story. Value to the operator: a clean new distress
+  signal can stack into the T-029 combined avoidance book (its fixed set is E8 coverage, J9 PGFN debt, the X1 flags).
+  Known risk, deferred to the mandatory power check, not pre-judged: provisions are sticky, so a slow level/change
+  rank on the 12-month grid may sit below the MDE (LESSON 23). lib/power.py runs on the signal panel BEFORE any PREREG
+  is signed (AGENTS rule 11); if the plausible effect is below the MDE, J6 drops at the power gate or moves to a
+  faster design (a large provision increase is a discrete loss-recognition event on a shorter horizon). Added T-032
+  (status: ready, owner: agent). This is a pick only: no data joined, no fish.score, no ledger row, no holdout opened,
+  no frozen artifact edited. Files: research/TASKS.md (T-032 added, P-001 slot now filled), research/DECISIONS-LOG.md
+  (D-123).
+
+
+- D-124 (agent, by delegation, 2026-12-01) WRITE and run the J6 signal-side characterization (T-032 next step).
+  Wrote BASE/j6/characterize_events.py (sha256 49d0f851), the e10 template, point-in-time provisions-change panel.
+  It uses the corrected per-filing basis primitive (lib/pit_basis.pick_base_filing, D-117) directly, not the old
+  per-company lock; the store carries BPP provisions (2.01.06 current + 2.02.04 non-current) and BPA total assets
+  (account 1) of the SAME filing, so one base filing gives both the numerator and the denominator. Ran it clean
+  (exit 0, no return column read, no fish.score, no PREREG). Output j6/event_set.json, record j6/EVENT-SET.md.
+  DESIGN CHOICE logged under rule 10 (protect the evidence): the task named the measure as the top-level total
+  provisions 2.01.06 + 2.02.04, but on disk that top-level "Provisoes" label bundles the thesis's litigation/tax/
+  labor/civil contingencies (the FPTC leaves .01.01 Fiscais, .01.02 Prev/Trab, .01.04 Civeis) together with pension
+  (.01.03 Beneficios a Empregados), guarantees, restructuring and environmental provisions. So the characterize
+  measures BOTH the broad top-level total AND the narrow FPTC contingencies subtotal, and reports how far they
+  diverge (narrow is a median 12% of the top-level total, p75 87%). This does not freeze any measure (no PREREG
+  signed) and protects the evidence: it hands the PREREG author the signal-shape facts to pin broad-vs-narrow to the
+  thesis on purpose, instead of defaulting to a label that is not the litigation story. Confirmed on disk first
+  (C-012): the layout trap is real (2.02.04 reads "Outras Captacoes" for 10 bank filings, 2.01.06 a held-for-sale
+  block for 4), so the guard requires DS "Provisoes" on both top-level codes; it fires 0 on the J9 grid (the grid
+  holds no financials). Signal-shape findings (feed the mandatory power check, next step): (1) the LEVEL is a
+  near-pure company trait (between-company variance share 0.927, lag-1 0.986, 77.6% of consecutive date pairs reuse
+  the same annual filing), the X2/B2/E5 shape, so a level test is the slow 12-month-grid trait LESSON 23 says cannot
+  clear the MDE. (2) the CHANGE (delta_scaled = (prov_t - prov_tm1)/assets_t) is the only version with within-company
+  variation (between-share 0.348, lag-1 0.775) and is distinct from the failed E1 acc_avg (Spearman -0.03) and from
+  leverage (Spearman 0.05); the disclosed overlap (current-provisions change is part of E1's working-capital accrual)
+  does NOT materialize at the panel level. But the change is piecewise-constant across the 2-3 J9 dates inside one
+  filing year (77.6% same-base), so the effective sample is near 217 companies x a few filing years, and the
+  magnitude is small (stdev 0.0157). (3) one extreme outlier (root 02950811, construction, provisions above total
+  assets, level up to 1.574) is real, a negative-equity distress case, surfaced in largest_level_rows for the later
+  concentration-robustness check. NEXT: run lib/power.py on BOTH the level and the change before any PREREG; the
+  level is very likely below the MDE already, the change is the only live candidate, and if it too is below the MDE
+  J6 drops at the power gate or moves to a faster discrete-event design. Step stays signal-side only: no return
+  joined, no fish.score, no ledger row (J6 has none), no holdout opened, no frozen artifact edited. Files:
+  BASE/j6/characterize_events.py, BASE/j6/event_set.json, BASE/j6/EVENT-SET.md, research/TASKS.md (T-032),
+  research/DECISIONS-LOG.md (D-124).
+
+
+- D-125 (agent, by delegation, 2026-12-01) J6 POWER GATE result and design pivot (T-032 next step,
+  AGENTS rule 11, LESSON 23). Built the J6 per-row signal panel (j6/build_power_panel.py, reusing the frozen
+  characterize_events.panel_j6 measure, D-124; it reproduces the event_set.json coverage exactly, 1879 computable
+  level / 217 companies, asserted before writing, C-012) and ran lib/power.py on all three candidates (12-month grid,
+  bar 0.01, 100 sims, 999 perms). MDE at 80% power: level 0.20, change (delta_scaled) 0.12, narrow change
+  (delta_narrow_scaled) 0.12. DECISION (protect the evidence): do NOT sign a 12-month-grid PREREG for J6. Reasons:
+  (1) the LEVEL fails outright -- MDE 0.20 is the grid's highest (equal to E8, which only passed on an observed 0.245),
+  and a sticky provisions ratio (between-company share 0.927, lag-1 0.986) has no plausible effect near 0.20; it is a
+  cross-sectional company ranking, not an event (LESSONS 12, 15). (2) The CHANGE does not clear the gate either -- MDE
+  0.12 sits above the 0.03-0.08 band of published factor effects, and 0.12 is OPTIMISTIC because the change is
+  piecewise-constant across the 2-3 J9 dates inside one filing year (77.6% same-base pairs) and the 12-month return
+  windows overlap heavily, so the effective sample is near 217 companies x a few filing years and the true MDE sits
+  toward the 0.15 of the same-shape J9/E10 panels; the change magnitude is also small (stdev 0.0157). (3) The narrow
+  contingencies change has the same MDE and half its rows are flat zero. Signing anyway would burn the one-thesis slot
+  on a near-certain INCONCLUSIVE regardless of truth, which is exactly what rule 11 forbids. The thesis is NOT dropped:
+  LESSON 23 and the T-032 next-line pre-authorize moving to a faster design, and a large provisions increase as a
+  discrete loss-recognition DISCLOSURE (dated at the DFP delivery, tested on a short horizon) is the economically
+  cleaner read of the same thesis -- a big new provision IS the bad-news disclosure the market underweights. The 21-day
+  grid reached MDE 0.10 and a monthly event grid 0.05 (README), inside the real-effect band. This stays ONE thesis in
+  flight (J6, a design pivot, not a new thesis; constraint 4 holds) and is not tuning after a result (rule 7): no return
+  was joined, the power check is a pre-registration gate that redirects the design before any data join. NEXT: characterize
+  the discrete-event J6 (large-increase events, delivery-date timing from DT_RECEB, per-event short-horizon panel) and run
+  the power check on THAT panel before any PREREG. Step stays signal-side only: no return joined, no fish.score, no ledger
+  row (J6 has none), no holdout opened, no frozen artifact edited (characterize_events.py mtime unchanged, sha256 49d0f851
+  stands). Files: BASE/j6/build_power_panel.py, BASE/j6/power_panel.csv, BASE/j6/POWER-GATE.md,
+  quant-harness/research/power/J6_level.{txt,json}, J6_change.{txt,json}, J6_change_narrow.{txt,json},
+  research/power/README.md (J6 addendum), research/TASKS.md (T-032), research/DECISIONS-LOG.md (D-125).
+
+
+- D-126 (agent, by delegation, 2026-12-01) J6 DISCRETE-EVENT power gate and the decision to advance to a
+  pre-registration (T-032 next step, AGENTS rule 11, LESSON 23, the D-125 pivot). Characterized the discrete-event J6
+  signal side (j6/characterize_discrete_events.py, record j6/discrete_event_set.json): one delivery per (root, DFP
+  reference year), the frozen panel_j6 change measure, dated at the DFP DT_RECEB, 644 scoreable deliveries in
+  2023-01..2025-11 (where a 21-day forward window fits the b1 price coverage). The change is small and near-symmetric
+  (median +0.0002, stdev 0.0251, 349 up / 263 down), and the deliveries cluster hard in the filing season (418 of 644
+  in March). Candidate large-increase thresholds clear the 50-event floor only at 0.005 (123 treated) and 0.01 (79
+  treated); the threshold is NOT frozen. Built the treatment-and-control company-month power panel at the 0.01
+  candidate (the I1/D3/B1b shape, every root in every month so the company-block permutation is fully populated, 64
+  roots x 36 months, 79 treated) and ran lib/power.py profile 21d: MDE 0.06 (binary treated), 0.08 (continuous
+  magnitude). DECISION (protect the evidence): ADVANCE J6 to the pre-registration step; do NOT drop and do NOT sign
+  this run. Reasons: (1) the discrete-event design clears the power gate far better than the 12-month version (0.06-0.08
+  vs 0.12-0.20) and is the strongest 21-day design of the arc (prior best signable was I10 at 0.10); LESSON 23
+  pre-authorized exactly this short-horizon pivot. (2) The MDE sits at the TOP edge of the 0.03-0.08 published-effect
+  band and is OPTIMISTIC: the March clustering makes the 21-day windows overlap, violating power.py's per-period
+  independence, so the honest MDE is toward 0.08-0.10; only ~6-9 of the 36 months carry a treated cell. (3) The
+  harness's own 21-day event studies (I1, I12, D3, E14, B1, B1b) realized |rho| 0.01-0.05 and ended FAIL/INCONCLUSIVE,
+  a prior that sits below this MDE -- but those were ambiguous or routine disclosures, while a large new provision is
+  unambiguous bad news (a booked future cash outflow), so J6's plausible effect is not clearly below the MDE. (4)
+  Advancing to a PREREG + search run does NOT open the one-shot holdout (it opens only for a survivor), so the scarcest
+  evidence stays locked; the only cost is one future ledger try. Not a new thesis (constraint 4 holds): this is J6's
+  design finalization. Not tuning after a result (rule 7): no return joined, the power check is a pre-registration gate
+  that shapes the design before any data join. The sign/drop call is RE-GATED at the PREREG step by rule 11: rerun
+  lib/power.py on the final frozen panel, run lib/ledger_bar.py, and state the realized-21-day-effect prior (0.01-0.05)
+  in the PREREG before the signature. Step stays signal-side only: no return joined, no fish.score, no ledger row (J6
+  has none), no holdout opened, no frozen artifact edited (characterize_events.py mtime unchanged, sha256 49d0f851
+  stands). Files: BASE/j6/characterize_discrete_events.py, BASE/j6/discrete_event_set.json,
+  BASE/j6/power_panel_discrete.csv, BASE/j6/DISCRETE-POWER-GATE.md,
+  quant-harness/research/power/J6_discrete_treated_thr010.{txt,json}, J6_discrete_mag_thr010.{txt,json},
+  research/power/README.md (J6 discrete addendum), research/TASKS.md (T-032), research/DECISIONS-LOG.md (D-126).
+
+
+- D-127 (agent, by delegation, 2026-12-01) DRAFT the discrete-event J6 pre-registration (T-032 next step, the
+  D-126 advance). Wrote BASE/PREREG-J6-provisions-increase-event.DRAFT.md from templates/PREREG.md, modeled on the
+  D3 discrete-event PREREG (the closest sibling: binary treated-and-control company-month panel, 21-day horizon,
+  negated signal). DECISION (protect the evidence): produce an UNSIGNED draft and do not sign this run. Reasons:
+  (1) rule 11 requires a re-gate before the signature (rebuild the final frozen panel at the pinned threshold,
+  rerun lib/power.py on it, run lib/ledger_bar.py, state the realized 21-day prior), and that re-gate has not run.
+  (2) The file name carries the .DRAFT.md suffix and a STATUS block, so a reader cannot mistake it for a frozen
+  sibling. The signing step renames it to the canonical PREREG-J6-provisions-increase-event.md and writes the
+  .signature only after the re-gate. (3) The step stays signal-side, so no return was joined, fish.score did not
+  run, the ledger gained no J6 row, and the holdout stayed locked. Deferred the three pins in the draft, as D-126
+  mandated: the large-increase threshold (0.005 vs 0.01), the sign (one-sided negated vs two-sided), and broad
+  total 2.01.06+2.02.04 vs narrow FPTC contingencies. Fixed the operational long-only read as an AVOIDANCE book
+  (hold the effective universe minus the just-disclosed treated names, compared with the equal-weight universe and
+  BOVA11, net of a 1% round trip and the tax on a gain, LESSON 10). J6 is the first PREREG to carry the
+  post-2026-11-28 Operational-read section of the template. Verified every signal-side spec claim against the code
+  before writing (characterize_discrete_events.py sha256 be47d8c9, the frozen panel_j6 measure it imports from
+  characterize_events, the bank/insurer layout guard, assets>0, the 2 invalid-assets drops, and the referenced
+  input paths j9/events_j9.csv, j9/20261109_cad_cia_aberta.csv, b1/px_acn.parquet, b2/px_acn_holdout.parquet,
+  b1/score_b1.py, and the fish.score signature). This is not a new thesis (constraint 4 holds). It is the J6 design
+  finalization. This is not tuning after a result (rule 7), because no return was joined. No frozen artifact was
+  edited (characterize_discrete_events.py mtime unchanged, sha256 be47d8c9 stands; no .signature written). Files:
+  BASE/PREREG-J6-provisions-increase-event.DRAFT.md, research/TASKS.md (T-032), research/DECISIONS-LOG.md (D-127),
+  ~/.local/state/quant-harness/THESIS-DRAIN.md.
