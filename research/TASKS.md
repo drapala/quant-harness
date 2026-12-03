@@ -15,8 +15,114 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
 
 ## Ready
 
+### T-033 M6 fund short book as a reveal-timing negative-positioning signal (new thesis)
+- status: dropped (2026-12-02, at the rule-11 power gate, D-134) | owner: agent | holdout: locked (never opened)
+- source: picked 2026-12-02 from the P-001 idea queue, catalog id M6 (DECISIONS-LOG D-129). Fills the one-thesis
+  slot freed when T-032 J6 was dropped 2026-12-01 at the rule-11 power re-gate (D-128). One thesis in flight: do NOT
+  start any other new thesis.
+- thesis: fund short book = shares an equity fund owes under "Obrigações por ações e outros TVM recebidos em
+  empréstimo" in its CVM monthly portfolio (CDA), summed over all funds per listed issuer, over shares outstanding,
+  and its 3-month change. A rising aggregate fund short book is informed negative positioning. The market
+  underweights it, so the issuer earns a lower forward total return against BOVA11. It reveals at a fixed ~90-day
+  confidentiality lag, so it is both a cross-sectional rank and a reveal-timing event. The honest central risk is
+  staleness (does a 90-day-old short book still predict?), to pin in the PREREG, never resolved after a join.
+- why picked (D-129): the slow 12-month cross-sectional traits are exhausted and all now die at the rule-11 power
+  gate (J6 level MDE 0.20, the whole E-family); the DFP-delivery events die on March filing-season clustering
+  (J6-discrete). M6 is the catalog's named best-mechanism runner-up (D-085) and the only remaining idea with a power
+  profile that could clear rule 11 (a within-issuer flow that reveals on its own non-clustered date). Its only
+  blocker was ever "data not on disk", and that data is open CVM data the agent may mirror.
+- data: NOT on disk (confirmed C-012 2026-12-02: cvm-cache holds only ipe/itr/vlmo/cvmref, no CDA). Source is open
+  CVM data, cda_fi_YYYYMM.zip under dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/ (plus HIST/ for merged older months),
+  ~8-23 MB per month, no login, captcha or terms. So the mirror is an AGENT task, not an operator hard stop (hard
+  constraint 5 covers only paid data, COTAHIST, and captcha/login/terms pages). The CKAN API is robots-disallowed
+  (binding, keranos/docs/blocked-sources.md), so enumerate through the directory-listing HTML, never the API.
+- dating (LESSON 2, the catalog's hardest-flagged problem, evidenced this run): the file's on-server Last-Modified is
+  a later bulk rewrite and must NOT be trusted. Archive proof on disk (keranos/out/cvm-audit/archive-probe/FINDINGS.md):
+  cda_fi_202508.zip (reference month 2025-08) was FIRST published 2025-11-18, ref-month-end + ~79 days, which confirms
+  the real ~90-day confidentiality lag. Date the signal's availability at ref-month-end + ~90 days and confirm each
+  entry date against the Internet Archive first-capture, per the probe. Tractable, deferred to the feasibility gate.
+- distinctness (D-099 lesson, MEASURE do not assume): M6 is fund SHORT positioning (ownership/lending), a different
+  source from every prior test (accruals, leverage, provisions, coverage, insider trades, re-filings,
+  blockholder/AGD events). The characterize step reports overlap with VLMO insider flow (B1/B1b) and with any fund
+  LONG book (M5), read against the prior test code, not the catalog prose.
+- progress (2026-12-02, run 1): pick only (the one-step cadence, the T-022/B1b "pick is its own run" precedent,
+  D-039/D-023). No data fetched, no return joined, no fish.score, no PREREG, holdout locked, no frozen artifact edited.
+- progress (2026-12-02, run 2): ran the bounded CVM FI-CDA probe (D-130, PROCEED). Signal side only: no return joined,
+  no fish.score, no PREREG, holdout locked, no frozen artifact edited. Fetched one month cda_fi_202508.zip (24.6 MB)
+  through the directory-listing HTML (robots read first: Crawl-Delay 10, /api/ disallowed, CDA dir allowed; paced at
+  10 s). The thesis line item exists verbatim: member cda_fi_BLC_4, TP_APLIC "Obrigações por ações e outros TVM
+  recebidos em empréstimo" (shares a fund owes on a borrow = a short), 14,158 rows, 692 funds, R$70.0bn, keyed by the
+  CD_ATIVO ticker. It is distinct from the mirror-image "cedidos em empréstimo" (lent out, still long). Coverage over
+  the J9 grid in this single month: 176/217 roots (81%), top short books PETR4/VALE3/ABEV3/ELET3/VIVT3/BRFS3 (sane
+  ranking, verified against the J9 ticker map). Dense, not sparse, so the gate returns PROCEED. Dating caveat evidenced
+  tractable (LESSON 2): served Last-Modified 2026-08-29 is the bulk rewrite; real first-pub 2025-11-18 stands.
+  Record BASE/m6/FEASIBILITY.md (+ probe_cda.py, density_exact.py, PROBE-RESULT.json, DENSITY-EXACT.json,
+  cda-cache/cda_fi_202508.zip).
+- progress (2026-12-02, run 3): ran step 1, the full CDA monthly mirror (D-131). Signal side only: no return joined,
+  no fish.score, no PREREG, holdout locked, no frozen artifact edited. Mirrored 43 months 2023-01..2026-07 (42
+  downloaded + 2025-08 cached from the probe) through the directory-listing HTML, robots-paced at Crawl-Delay 10, into
+  BASE/m6/cda-cache/ (1.0 GB). Each file opens as a zip and carries its cda_fi_BLC_4_YYYYMM.csv short-book member
+  (success-path check, C-050); 0 missing, 0 bad zips. Window: the J9 grid rebalances 2023-11-30..2025-10-17 (12-month
+  forwards to 2026-10), short book reveals at ref-end+~90d plus a 3-month change, so 2023-01 (earliest monthly + the
+  3-month lookback) through 2026-07 (reveal 2026-10-29, the last that a forward fits b1 prices) covers it. The listing's
+  2026-08..2026-11 reveal after the prices end, excluded on purpose. HIST/ (pre-2023 yearly) NOT fetched: it is the
+  holdout-window source, deferred until the survivors are frozen. Dating (LESSON 2) confirmed across the set: a single
+  bulk-rewrite day 2026-02-18 stamped the whole 2024 block and the 2026-11-28 weekly rewrite re-stamped the recent
+  months, so the served Last-Modified is never the pub date; availability stated as ref-end+90d (conservative vs the one
+  archived +79d anchor for 2025-08). Record BASE/m6/MIRROR.md (+ mirror_cda.py, MIRROR-RESULT.json, cda-cache/*.zip).
+- progress (2026-12-02, run 4): ran step 2, the per-issuer short-book aggregate + 3-month change (D-132). Signal side
+  only: no return joined, no fish.score, no PREREG, holdout locked, no frozen artifact edited. Parsed the BLC_4
+  short-book member of all 43 mirrored months and summed, per J9 root, the short (TP_APLIC "Obrigações por ações e
+  outros TVM recebidos em empréstimo") over all funds and all equity share classes (ticker->root = J9 grid map ∪ FCA
+  2026 valores-mobiliarios, 272 tickers; 36 roots multi-class). Normalized over shares outstanding (FRE capital_social
+  Quantidade_Total_Acoes in units, the load_fre_counts primitive; all 217 roots covered, latest FRE reference ≤
+  availability, never future-dated). Panel shortbook_panel.csv = 9,331 rows (217 roots x 43 months): short_shares,
+  short_value_brl, n_funds, n_tickers, shares_out, short_frac (primary = short_shares/shares_out), frac_quality,
+  short_frac_3mchg, short_shares_3mchg. frac_quality: 9,288 ok, 39 no_denominator (left blank not zero, LESSON 22), 4
+  impossible_gt_1 (short book vs FRE count split across a corporate action, BHIA 17:1 reverse split 2023, LESSON 6 —
+  flagged not fixed, PREREG pins the split-aligned basis). 1,497 observed-zero-short root-months. n_funds stable
+  578-747 (parser reads CNPJ_FUNDO or CNPJ_FUNDO_CLASSE across the 2023-12 reform). 2026-07 top short_frac: BRAV3
+  10.2%, ALOS3 5.4%, MRVE3 4.7% (homebuilders / distress, sane). Market-cap-normalized value fallback NOT built:
+  needs a corporate-action-adjusted monthly price, deferred to the PREREG build (the primary is full). Record
+  BASE/m6/SHORTBOOK.md (+ build_shortbook.py, shortbook_panel.csv, BUILD-SHORTBOOK.json).
+- progress (2026-12-02, run 5): ran step 3, characterize the signal shape (D-133). Signal side only: no return
+  joined, no fish.score, no PREREG, holdout locked, no frozen artifact edited. Script characterize_shortbook.py
+  (reuses build_shortbook.py for the universe, map, shares and lag; reads only the signal, never the B1b return
+  columns). Results (characterize_shortbook.json, CHARACTERIZE.md): (a) death test, the headline: short_frac LEVEL
+  between-issuer variance share 0.305 (70% within, not a pure trait, vs the dead E-family ~0.78); short_frac_3mchg
+  0.0007 (the change is a clean within-company flow, the timing candidate). (b) persistence lag-1 0.877, lag-3 0.688,
+  lag-6 0.384 -> a 90-day-old book still predicts the current one at 0.69, so the named staleness risk is mild, and
+  the company-block null is the right null (LESSON 3). (c) distinct from every prior test, measured: fund long book
+  (M5 proxy, same files) Spearman 0.107, B1 npr Spearman -0.027, B1b flag point-biserial -0.002 (D-099 satisfied).
+  (d) share-class check clean: one prefix suspect JBSS32 is a BDR of the foreign JBS N.V., not a JBS S.A. class, so
+  correctly unmapped (verified DS_ATIVO/ISIN, C-012). (e) NEW confound: the aggregate level is flat (not inflated by
+  fund-universe growth), but per root Spearman(Δshort_frac, Δn_funds)=0.428 -> the 3-month change is partly a
+  reporting-coverage artifact; the PREREG must neutralize it (fixed fund panel / per-fund normalization / control),
+  never after a join.
+- progress (2026-12-02, run 6): ran step 4, the power gate, and DROPPED M6 (D-134). Signal side only: no return
+  joined, no fish.score, no PREREG signed, the one-shot holdout stayed locked, no frozen artifact edited. Built
+  m6/power_panel.csv (build_power_panel.py): the short-book signal scored AS IT WOULD BE SCORED on the J9 grid,
+  each (root, J9 rebalance date) cell = the root's latest reading with availability date (ref-end + ~90d) <= that
+  date, reveal-aligned point-in-time. 1879 grid rows (217 roots x 10 J9 dates), 1877 scored; frac_quality != "ok"
+  (impossible_gt_1 split rows LESSON 6, no_denominator rows LESSON 22) dropped as unknown, fixed before the read.
+  lib/power.py profile 12m bar 0.01 100 sims 999 perms. MDE at 80% power: level 0.20 (grid ceiling, near-pure
+  company rank, lag-1 0.877), change 0.10 (lowest change-MDE yet, below J6's 0.12 because the book updates monthly
+  so the reveal-aligned change differs at each date -- but still above the 0.03-0.08 published-factor band, and
+  optimistic because the ten 12-month windows overlap). Neither clears rule 11 -> do NOT sign a 12-month PREREG.
+  Dropped per the frozen step-4 pre-commitment (D-133) and the E10/J9/J6-level precedent; bar not lowered. Record
+  BASE/m6/POWER-GATE.md (+ build_power_panel.py, power_panel.csv, research/power/M6_level.*, M6_change.*).
+- next: none. T-033 (M6) is dropped at the power gate (D-134). The one-thesis slot (constraint 4) is now FREE. The
+  reveal-timing short-horizon reading M6 was picked for is NOT pursued (needs daily prices on ~40 monthly reveal
+  dates = likely an operator COTAHIST download, and the ~90-day-stale reveal makes a short-horizon reaction thin;
+  extending after the 12m result would be the post-hoc test extension rule 7 guards against). The next ready agent
+  task is the P-001 idea queue (BASE/PLAN-alt-signals.md). A next run must confront the D-129 exhaustion finding:
+  M6 was the last catalog idea with a power profile that could clear rule 11 on the 12-month grid, and it did not,
+  so the slow cross-sectional avenue is exhausted. If no remaining idea has a clearing power profile, that is a
+  strategic finding for the operator (logged, not a silent halt), never a lowered bar. Do NOT start P-001 in the
+  same run that closed M6.
+
 ### T-032 J6 provisions/contingencies change as a cross-sectional distress rank (new thesis)
-- status: ready | owner: agent | holdout: locked
+- status: dropped (2026-12-01, at the rule-11 power re-gate, D-128) | owner: agent | holdout: locked (never opened)
 - source: picked 2026-12-01 from the P-001 idea queue, catalog id J6 (DECISIONS-LOG D-123). Fills the one-thesis
   slot (freed when T-031 closed, method work). One thesis in flight: do NOT start any other new thesis.
 - thesis: a cross-sectional forensic distress signal. The change in a firm's judicial/tax/labor/civil provisions
@@ -79,14 +185,18 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   of costs and tax, LESSON 10), the first PREREG to carry the post-2026-11-28 Operational-read section. Verified every
   signal-side spec claim against the code before writing. The .DRAFT.md suffix plus a STATUS block keep it apart from a
   frozen sibling. The signing step renames it to PREREG-J6-provisions-increase-event.md.
-- next: RE-GATE then SIGN or DROP. Step 1: pin the three deferred choices in the draft (threshold, sign, broad vs narrow)
-  from the signal-side facts only, before any return. Step 2: run the rule-11 re-gate BEFORE the signature. Rebuild the
-  FINAL frozen panel at the pinned threshold, rerun lib/power.py on it (21d), run lib/ledger_bar.py, paste both into the
-  PREREG, and state the realized-21-day prior (I1/I12/D3/E14/B1/B1b, |rho| 0.01-0.05). Step 3: sign only when the honest
-  MDE sits at or below the plausible effect. Record the sha256 and the date in a .signature and rename the draft to
-  PREREG-J6-provisions-increase-event.md. Drop J6 at the gate if the re-run MDE sits above the plausible effect (LESSON
-  23). Only after a signature, join a return: write j6/BUILD-J6.md, build the panel returns, then fish.score. Do NOT open
-  the holdout in the search run (only a survivor opens it).
+- regate (2026-12-01, D-128): ran the rule-11 power re-gate at the design's most powerful admissible threshold (0.005:
+  123 treated, 90 roots), built with j6/build_power_panel_thr.py (reuses the frozen characterize_discrete_events measure,
+  no edit). lib/power.py profile 21d: MDE 0.06 treated and 0.06 mag, UNCHANGED from the 0.01 panel (0.06/0.08), because
+  the 44 extra treated events pile into the same filing-season window (28 of 123 in one 21-calendar-day window). The real
+  PASS bar is p_block < 0.0028 (lib/ledger_bar.py, 156 tries / 17 families, 0.05/18), stricter than the 0.01 the power ran
+  on, so the honest MDE (0.08-0.10 after clustering, higher at the 0.0028 bar) sits ABOVE the plausible effect (<= 0.05,
+  the arc's realized 21-day prior). Rule 11 blocks signing; LESSON 23's design levers are exhausted. Record BASE/j6/REGATE.md.
+- next: NONE for T-032 (dropped). No return was joined, no fish.score ran, no J6 ledger row, the holdout stays locked, no
+  frozen artifact was edited, the draft keeps its .DRAFT.md name (STATUS -> DROPPED). The one-thesis slot is now FREE. The
+  next worker may pick a new P-001 thesis (see the P-001 task: pick the idea with the clearest mechanism and cheapest clean
+  data, add it as a new T-NNN, write and sign its PREREG before any join, search through fish.score; never two new theses at
+  once; log in DECISIONS-LOG.md).
 
 ### T-027 Method upgrades: power check, unknown-return state, operational read, global bar, short horizon, prices
 - status: done (2026-11-28), two items wait on the operator (7, 9) | owner: agent | holdout: not touched
@@ -2476,7 +2586,7 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   P-001 (the one-thesis slot is FREE).
 
 ### P-001 Ideas in BASE/PLAN-alt-signals.md (groups A, B, C, F and the 2026-11 signal catalog)
-- status: the one-thesis slot is FILLED by T-032 (J6 provisions/contingencies change, picked 2026-12-01, D-123; E11 risco sacado was eliminated on data first — a notes disclosure, not a reliable structured DFP line). HISTORY: it was FREE after T-025 E7 investment anomaly closed 2026-11-30, D-116: FAIL / no survivor, audit-confirmed round 1; T-031 shared-primitive fix is method work, not a thesis. It was last FILLED by T-025 (picked 2026-11-28, D-107), and before that FREE after
+- status: the one-thesis slot is FILLED by T-033 (M6 fund short book, picked 2026-12-02, D-129). HISTORY: T-032 (J6 provisions/contingencies change, picked 2026-12-01, D-123; E11 risco sacado was eliminated on data first — a notes disclosure, not a reliable structured DFP line) was DROPPED 2026-12-01 at the rule-11 power re-gate (D-128), freeing the slot. Before that it was FREE after T-025 E7 investment anomaly closed 2026-11-30, D-116: FAIL / no survivor, audit-confirmed round 1; T-031 shared-primitive fix is method work, not a thesis. It was last FILLED by T-025 (picked 2026-11-28, D-107), and before that FREE after
   T-024 B1b within-company insider-buying flow closed 2026-11-28, D-106: FAIL / no survivor, audit-confirmed round 1. The prior slot freed when E2 (T-023, picked 2026-11-27 D-098) was dropped at
   the event-set gate on 2026-11-27 (D-099): E2
   equals E1 (a FAIL) re-measured, so scoring it is rule-7 tuning. When no scored agent task is ready, the next run picks ONE new
@@ -2489,16 +2599,19 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   cash-flow Hribar-Collins accrual as E1, which already FAILED wrong-sign; do NOT re-pick E2 or any annual-vs-TTM
   re-measurement of an accrual); E8 (T-022, solvency rank — the first search+holdout PASS of the program, audit-confirmed
   REAL, but a non-tradeable between-company rank, LESSON 10; forward frozen, parked on operator).
-  In flight: T-032 (J6 provisions/contingencies change, picked 2026-12-01, D-123). The slot is FILLED; no other new
-  thesis starts until T-032 closes. T-031 (shared basis-primitive fix + prior-test re-check) was method work and did
-  NOT count against the slot (the E8-forward precedent).
+  In flight: T-033 (M6 fund short book, picked 2026-12-02, D-129). The slot is FILLED; no other new thesis starts
+  until T-033 closes. T-032 (J6) closed dropped 2026-12-01 (D-128). T-031 (shared basis-primitive fix + prior-test
+  re-check) was method work and did NOT count against the slot (the E8-forward precedent).
   CONTAMINATED, do NOT pick as a fresh pre-registration (signal already joined with returns, report-only inside the J9 test
   2026-11-10, so rule 1 / hard constraint 2 forbids a clean prereg): K1 (-new PGFN registrations, 3 files / assets, J9-K1 row
   p_block ~0.046-0.068) and J10 (-new FGTS + social-security registrations / assets, J9-J10 row p_block ~0.15). The whole
   on-disk PGFN family is used up for a clean prereg.
-  Top runner-up still clean (D-085): M6 (fund short book) — best new mechanism but its CVM FI-CDA data is NOT on disk (a 96+
-  monthly-file fetch with the catalog's hardest dating problem: confidentiality date month-end+90), so it fails "cheapest
-  clean data"; pick it once its data is mirrored. Also deferred on data (D-123): E11 (supplier finance / risco sacado,
+  PICKED 2026-12-02 (D-129): M6 (fund short book) now fills the slot (see T-033). Promoted from top runner-up (D-085)
+  because the on-disk slow-trait space is exhausted at the rule-11 power gate (J6 proved the class twice), so M6's
+  expensive-but-viable data beats the cheap-but-power-dead on-disk ideas. Its CVM FI-CDA data is NOT on disk (a
+  monthly-file fetch), but it is open CVM data the agent may mirror, and its "hardest dating problem" (confidentiality
+  month-end+~90) is evidenced tractable this run (archive proof: cda_fi_202508 first published 2025-11-18). The first
+  step is a bounded mirror probe, not a prereg. Also deferred on data (D-123): E11 (supplier finance / risco sacado,
   catalog rank 7) — the risco-sacado balance is a notes disclosure, carried as a structured BPP detail line by only
   ~10 filings in 2024, so a clean structured signal is not on disk (LESSON 11); revisit only with a notes extractor. | owner: agent
 - next: when no other task is ready AND no new thesis is in flight, pick the idea with the clearest economic mechanism
