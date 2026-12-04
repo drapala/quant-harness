@@ -169,3 +169,12 @@ published factor effects are 0.03 to 0.08, so a slow trait on the 12-month grid 
 signal panel before signing. When the plausible effect is below the MDE, change the design (a fast signal, a shorter
 horizon, more dates, a larger universe) or drop the thesis. Use at least 999 permutations: with 199, a 0.01 bar allows
 zero permuted hits and the test runs near 0.005 (the first power run had this error; a fresh-context review found it).
+
+## 24. Split the holdout instead of lowering the bar when the search grid exhausts (rules 5 and 11)
+
+By 2026-12-02, the 2023-2025 12-month grid (9-10 dates, MDE 0.15-0.20) exhausted every slow-trait idea in the catalog
+at the rule-11 power gate, ending with J6 (T-032, D-128) and M6 (T-033, D-134). Lowering the statistical bar would
+turn the search into noise mining. Instead, the operator approved Option B (DECISION-SEARCH-HISTORY.md, D-135): open
+2015-2020 to search alongside 2023-2025 (~27 dates, MDE ~0.12) while keeping 2021-2022 locked as the one-shot holdout
+in `fishing/holdout-data/` and enforced in `lib/fish.py`. No prior frozen PREREG, ledger row, or holdout read changes,
+and 2015-2020 is no longer out-of-sample for any future thesis.

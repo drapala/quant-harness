@@ -1,7 +1,6 @@
 # Decision for the operator: the search window is too short (2026-11-28)
 
-Status: AGUARDA-OP. This changes the holdout design, so it is the operator's call (the operator said so on
-2026-11-28). The agent recommends option B.
+Status: DECIDED — Option B approved by operator (2026-12-04, DECISIONS-LOG D-135). Protocol, AGENTS.md, LESSONS.md (24) and lib/fish.py updated; data-machine execution (re-hashing 2021-2022 MANIFEST and rebuilding the J9 grid back to 2015) queued as T-034.
 
 ## The problem
 

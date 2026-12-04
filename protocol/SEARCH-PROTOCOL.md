@@ -1,19 +1,20 @@
-# Search protocol: search freely on one sample, confirm once on a sample the search never saw (frozen 2026-11-04)
+# Search protocol: search freely on one sample, confirm once on a sample the search never saw (frozen 2026-11-04; amended 2026-12-04 Option B, D-135)
 
 The operator asked for an open search: try many signals first, then check which ones hold. This is valid only when the
 check runs on data the search never touched. A check on the same data always "works": A1 read 0.41 on the first 7
 companies and 0.265 on all 15.
 
-## Samples
+## Samples (amended 2026-12-04, Option B, D-135)
+
+Original 2026-11-04 split (used by all pre-D-135 theses through T-033): Search `2023-01..2025-12`, Holdout `2015-01..2022-12`, Forward `2026-01+`. Amended for new theses only (D-135, LESSON 24) after the 9-date 2023-2025 grid exhausted all slow-trait ideas at the Rule 11 power gate (MDE 0.15-0.20, D-134). No frozen PREREG, ledger row, or prior holdout read changes.
 
 | Sample | Event months | Use |
 |---|---|---|
-| Search | 2023-01..2025-12 (all data on disk today) | try anything; every try is logged |
-| Holdout | 2015-01..2022-12 | one confirmation run per survivor; locked |
-| Forward | 2026-01 onward | final check before money |
+| Search | `2015-01..2020-12` and `2023-01..2025-12` | try anything; every try is logged |
+| Holdout | `2021-01..2022-12` | one confirmation run per survivor; locked (sha256 in MANIFEST.txt) |
+| Forward | `2026-01` onward | final check before money |
 
-- The holdout is locked by absence: prices before 2023 (COTAHIST_A2015..A2022) are not on disk during the search. When they
-  arrive, they go to `fishing/holdout-data/`, and only `holdout.py` reads that folder.
+- The holdout (`2021-01..2022-12`) stays locked in `fishing/holdout-data/` (re-hashed MANIFEST, T-034); only `holdout.py` reads that folder. Prices for `2015-01..2020-12` become readable for search once T-034 completes, and `2015-2020` stops being out-of-sample for all future theses.
 - CCEE signals have no holdout before 2023 in the third-party copy (it starts in 2022, and the YoY change needs a year).
   Their holdout is the official CCEE history 2019-2022 (needs CCEE access) or the forward sample.
 
@@ -21,7 +22,7 @@ companies and 0.265 on all 15.
 
 1. Every statistic computed during the search goes through `fish.score()`. It writes one row to `fishing/ledger.csv`.
    A number computed outside the ledger does not exist for this protocol.
-2. `fish.score()` refuses any event month before 2023-01.
+2. `fish.score()` refuses any event month in the locked holdout (`2021-01..2022-12`) or before `2015-01`.
 3. The test statistic is the pooled Spearman of (signal, return). The p-values come from nulls that keep the dependence
    in the data: a company-block permutation (each company's signal series moves whole to another company) and a
    Fama-MacBeth mean of monthly Spearman with Newey-West lag 2. The within-month shuffle is not used: dX-type signals are

@@ -7,6 +7,9 @@
 ## Signal
 - Definition:
 - Point-in-time rule: the value a trader could read on the event date. Name the source version.
+- Unstructured text / LLM extraction (if used, AGENTS rule 12): exact model ID, frozen prompt + schema (sha256 snapshot),
+  entity/date masking rules (company name, ticker, CNPJ, dates, subsidiaries), and deterministic decoding settings.
+  No unmasked document may reach an LLM trained after the event window.
 
 ## Event dates (evidence, not a schedule)
 

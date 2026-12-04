@@ -15,6 +15,40 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
 
 ## Ready
 
+### T-034 Execute Option B search-window split on data machine (2015-2020 + 2023-2025 search, 2021-2022 locked holdout)
+- status: ready | owner: agent | holdout: locked (2021-2022 only; 2015-2020 opened to search by operator D-135)
+- scope: method/infra work only — does NOT fill the one-thesis slot (the T-027/T-031 precedent). No frozen PREREG,
+  ledger row, or prior holdout read changes.
+- why (D-135, LESSON 24): operator approved Option B in `research/DECISION-SEARCH-HISTORY.md` on 2026-12-04 after the
+  9-date 2023-2025 grid exhausted all slow-trait ideas at the rule-11 power gate (T-032 J6, T-033 M6, D-134).
+  Protocol (`protocol/SEARCH-PROTOCOL.md`), `AGENTS.md`, `LESSONS.md` (24), and `lib/fish.py` (refusing
+  `2021-01..2022-12` and `< 2015-01`) are already updated in git.
+- steps (run on the data machine holding `keranos/out/nowcast-spike/`):
+  (1) re-hash the `2021-2022` holdout files into a new `fishing/holdout-data/MANIFEST.txt` and leave `2015-2020`
+      readable for search (verify `2021-2022` stays untouched and locked);
+  (2) rebuild the J9 search grid back to 2015 for NEW theses only, logging all corporate-action / reverse-split
+      adjustments explicitly (`LESSON 6`, `LESSON 22`);
+  (3) verify `lib/fish.py` raises on `2021-01..2022-12` and accepts `2015-01..2020-12` + `2023-01..2025-12`;
+  (4) run `lib/power.py` on the expanded ~27-date 12-month grid and record the updated MDE in `research/power/README.md`.
+- next: run step (1) — re-hash 2021-2022 MANIFEST and separate 2015-2020 search prices from the locked holdout.
+
+### T-035 Anonymized CVM unstructured-text extraction primitive (AGENTS rule 12, D-136)
+- status: ready (after T-034) | owner: agent | holdout: locked (never touched)
+- scope: method/infra work only — signal-side only, NO return join, does NOT fill the one-thesis slot.
+- why (D-136): prior structured-metadata tests failed because the structured enum cannot separate routine/good filings
+  from distress/negative ones (`I1` AGDEB routine vs waiver, `I10` Fato Relevante good vs bad news), and `E11`
+  (supplier finance / risco sacado) lives only in DFP footnotes (`D-123`). `AGENTS.md` rule 12 + `templates/PREREG.md`
+  + `axes/lookahead.md` now pin mandatory entity/date masking to prevent LLM temporal memory contamination.
+- steps (signal side only, one step per run):
+  (1) build deterministic masking primitive (`lib/text_mask.py`) that strips company legal/trade names, tickers, CNPJs,
+      subsidiary names (from FRE), and calendar dates before any LLM call, plus a leak-check test over 20 random docs;
+  (2) run bounded text-availability & density probe (no return join) on the three priority targets:
+      (a) `I1-text` (IPE AGDEB convocação/ata: covenant waiver / debt-restructuring distress flag),
+      (b) `I10-text` (IPE Fato Relevante: negative/dilutive vs positive/neutral operational polarity),
+      (c) `E11-text` (DFP footnote supplier-finance / risco sacado extraction);
+  (3) compute signal-only `lib/power.py` MDE on the highest-density clean target before proposing a PREREG.
+- next: wait for T-034, then build `lib/text_mask.py` and run the 20-document masking leak check.
+
 ### T-033 M6 fund short book as a reveal-timing negative-positioning signal (new thesis)
 - status: dropped (2026-12-02, at the rule-11 power gate, D-134) | owner: agent | holdout: locked (never opened)
 - source: picked 2026-12-02 from the P-001 idea queue, catalog id M6 (DECISIONS-LOG D-129). Fills the one-thesis
@@ -2586,7 +2620,17 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   P-001 (the one-thesis slot is FREE).
 
 ### P-001 Ideas in BASE/PLAN-alt-signals.md (groups A, B, C, F and the 2026-11 signal catalog)
-- status: the one-thesis slot is FILLED by T-033 (M6 fund short book, picked 2026-12-02, D-129). HISTORY: T-032 (J6 provisions/contingencies change, picked 2026-12-01, D-123; E11 risco sacado was eliminated on data first — a notes disclosure, not a reliable structured DFP line) was DROPPED 2026-12-01 at the rule-11 power re-gate (D-128), freeing the slot. Before that it was FREE after T-025 E7 investment anomaly closed 2026-11-30, D-116: FAIL / no survivor, audit-confirmed round 1; T-031 shared-primitive fix is method work, not a thesis. It was last FILLED by T-025 (picked 2026-11-28, D-107), and before that FREE after
+- status: the one-thesis slot is FREE (since 2026-12-02 when T-033 M6 was dropped at the rule-11 power gate, D-134).
+  On 2026-12-04 the operator approved Option B (D-135, queued as T-034) and the anonymized CVM text-extraction track
+  (D-136, rule 12, queued as T-035). Do NOT start a new slow 12-month thesis before T-034 completes the 2015-2020
+  search-grid rebuild; after T-034/T-035, top candidates for the thesis slot are T-029 (combined avoidance book) and
+  the first rule-12 anonymized CVM text signal (`I1-text`, `I10-text`, or `E11-text`).
+  HISTORY: T-033 (M6 fund short book, picked 2026-12-02, D-129) was DROPPED 2026-12-02 at the rule-11 power gate
+  (D-134). T-032 (J6 provisions/contingencies change, picked 2026-12-01, D-123; E11 risco sacado was eliminated on data
+  first — a notes disclosure, not a reliable structured DFP line) was DROPPED 2026-12-01 at the rule-11 power re-gate
+  (D-128). Before that it was FREE after T-025 E7 investment anomaly closed 2026-11-30, D-116: FAIL / no survivor,
+  audit-confirmed round 1; T-031 shared-primitive fix is method work, not a thesis. It was last FILLED by T-025 (picked
+  2026-11-28, D-107), and before that FREE after
   T-024 B1b within-company insider-buying flow closed 2026-11-28, D-106: FAIL / no survivor, audit-confirmed round 1. The prior slot freed when E2 (T-023, picked 2026-11-27 D-098) was dropped at
   the event-set gate on 2026-11-27 (D-099): E2
   equals E1 (a FAIL) re-measured, so scoring it is rule-7 tuning. When no scored agent task is ready, the next run picks ONE new
@@ -2595,25 +2639,17 @@ BASE = `~/projects/personal/keranos/out/nowcast-spike`. DR = `~/projects/persona
   and searches it through fish.score. Never two new theses in active flight at once; the E8 forward run (a future
   owner-agent step after the COTAHIST download) is not a new thesis, so it does not count against the slot.
   Exhausted so far: A1, A2, B1, B2, J9, X1, X2 (traits, all FAIL/INCONCLUSIVE); F1, F2 (FII); E1, E5, E7, E10 (traits, FAIL/boundary);
-  E14, I1, I12, I10, D3, B1b (events/flows, done, FAIL/INCONCLUSIVE); E13, I6, I7, I11 (dropped); E2 (dropped D-099 — the SAME
+  E14, I1, I12, I10, D3, B1b (events/flows, done, FAIL/INCONCLUSIVE); E13, I6, I7, I11, J6, M6 (dropped); E2 (dropped D-099 — the SAME
   cash-flow Hribar-Collins accrual as E1, which already FAILED wrong-sign; do NOT re-pick E2 or any annual-vs-TTM
   re-measurement of an accrual); E8 (T-022, solvency rank — the first search+holdout PASS of the program, audit-confirmed
   REAL, but a non-tradeable between-company rank, LESSON 10; forward frozen, parked on operator).
-  In flight: T-033 (M6 fund short book, picked 2026-12-02, D-129). The slot is FILLED; no other new thesis starts
-  until T-033 closes. T-032 (J6) closed dropped 2026-12-01 (D-128). T-031 (shared basis-primitive fix + prior-test
-  re-check) was method work and did NOT count against the slot (the E8-forward precedent).
+  In flight: NONE (slot FREE; T-034 and T-035 are method/infra tasks and do not fill the slot).
   CONTAMINATED, do NOT pick as a fresh pre-registration (signal already joined with returns, report-only inside the J9 test
   2026-11-10, so rule 1 / hard constraint 2 forbids a clean prereg): K1 (-new PGFN registrations, 3 files / assets, J9-K1 row
   p_block ~0.046-0.068) and J10 (-new FGTS + social-security registrations / assets, J9-J10 row p_block ~0.15). The whole
   on-disk PGFN family is used up for a clean prereg.
-  PICKED 2026-12-02 (D-129): M6 (fund short book) now fills the slot (see T-033). Promoted from top runner-up (D-085)
-  because the on-disk slow-trait space is exhausted at the rule-11 power gate (J6 proved the class twice), so M6's
-  expensive-but-viable data beats the cheap-but-power-dead on-disk ideas. Its CVM FI-CDA data is NOT on disk (a
-  monthly-file fetch), but it is open CVM data the agent may mirror, and its "hardest dating problem" (confidentiality
-  month-end+~90) is evidenced tractable this run (archive proof: cda_fi_202508 first published 2025-11-18). The first
-  step is a bounded mirror probe, not a prereg. Also deferred on data (D-123): E11 (supplier finance / risco sacado,
-  catalog rank 7) — the risco-sacado balance is a notes disclosure, carried as a structured BPP detail line by only
-  ~10 filings in 2024, so a clean structured signal is not on disk (LESSON 11); revisit only with a notes extractor. | owner: agent
+  Deferred on data (D-123) -> now targeted by T-035: E11 (supplier finance / risco sacado, catalog rank 7), plus
+  text-resolved versions of `I1` (AGDEB waiver/distress) and `I10` (Fato Relevante polarity). | owner: agent
 - next: when no other task is ready AND no new thesis is in flight, pick the idea with the clearest economic mechanism
   and the cheapest clean data, add it here as a new T-NNN task, write and sign its pre-registration before any data
   join, then search it through fish.score(). Never two new theses in flight at once. Log the choice in DECISIONS-LOG.md.

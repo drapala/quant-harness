@@ -4830,3 +4830,23 @@ The operator can override any entry; an override is a new entry that cites the o
   research/power/M6_level.{json,txt}, research/power/M6_change.{json,txt},
   research/TASKS.md (T-033 run-6 progress + status dropped), research/DECISIONS-LOG.md (D-134),
   ~/.local/state/quant-harness/THESIS-DRAIN.md.
+
+
+- D-135 (operator decision, recorded by agent, 2026-12-04) APPROVE Option B in `research/DECISION-SEARCH-HISTORY.md`:
+  expand the search sample for NEW theses to `2015-01..2020-12` plus `2023-01..2025-12` (~27 rebalance dates on the
+  12-month grid, MDE ~0.12) while keeping `2021-01..2022-12` locked as the one-shot holdout. Driven by D-134
+  (exhaustion of the slow 12-month catalog on the 9-date 2023-2025 grid at the rule-11 power gate). Updated
+  `protocol/SEARCH-PROTOCOL.md`, `AGENTS.md`, `LESSONS.md` (LESSON 24), `research/DECISION-SEARCH-HISTORY.md`, and
+  `lib/fish.py` (enforcing `SEARCH_FIRST_MONTH = "2015-01"` and rejecting `2021-01..2022-12`). No frozen PREREG,
+  ledger row, or prior holdout read changes. Because the `keranos/out/nowcast-spike/` data tree lives on the primary
+  worker Mac (not this secondary Mac), the file-level split (re-hashing `2021-2022` MANIFEST and rebuilding the J9
+  grid back to 2015) is queued as `T-034` (`status: ready | owner: agent`).
+
+- D-136 (operator decision, recorded by agent, 2026-12-04) ADOPT AGENTS rule 12 for unstructured-text / LLM-extracted
+  CVM signals and queue `T-035` (method/infra, signal-side only, no return join). Any LLM reading historical CVM
+  documents (AGDEB convocação/ata, Fato Relevante, DFP footnotes) must receive entity- and date-masked text (company
+  name, ticker, CNPJ, subsidiary names, and calendar dates stripped) under a pre-join frozen model ID + prompt + schema
+  (`sha256` snapshot), verified by a 20-sample prompt leak audit in `axes/lookahead.md`. Updated `AGENTS.md` (rule 12),
+  `templates/PREREG.md`, `axes/lookahead.md`, and `research/TASKS.md` (`T-035` + updated `P-001` slot status).
+  Hard stops preserved untouched: `T-028` (manual B3 COTAHIST download with CAPTCHA) and `T-030` (debenture prices:
+  paid ANBIMA Feed or unverified `debentures.com.br` terms) remain on `owner: operator`.

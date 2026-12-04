@@ -36,14 +36,19 @@ B3 COTAHIST files that the operator downloads by hand (personal use, never uploa
    and paste both outputs into the PREREG (LESSON 23). Do not sign a thesis whose plausible effect is below the MDE.
    At the build step, run `lib/return_state.py` on the panel and apply the missing-input rule the PREREG fixed
    (LESSON 22). Every PREREG fixes an operational long-only read (LESSON 10, templates/PREREG.md).
+12. Any signal extracted from unstructured text by an LLM (CVM IPE notices, AGDEB minutes, Fatos Relevantes, DFP/ITR
+   footnotes) must prevent temporal memory contamination: mask company name, ticker, CNPJ, dates, and identifying
+   entity strings before sending text to the model; freeze the exact model ID, prompt, and output schema (sha256
+   snapshot) before any join with returns; date strictly by earliest `Data_Entrega` / `DT_RECEB` (rule 2, LESSON 20);
+   and verify a random sample of masked inputs in the look-ahead audit (`axes/lookahead.md`).
 
 ## Where things live
 
 | What | Where |
 |---|---|
 | Signal data (CCEE, CVM, RFB, PGFN, ...) | keranos mirrors, `gs://keranos-lake/`, and `keranos/out/nowcast-spike/` (spike copies) |
-| Search and forward prices | parsed panels `nowcast-spike/j9/px.parquet` and `b1/px_acn.parquet`; raw COTAHIST files go to `~/Downloads` (T-028, monthly). `lib/price_status.py` shows coverage |
-| Locked holdout prices 2015-2022 | `keranos/out/nowcast-spike/fishing/holdout-data/` (sha256 in MANIFEST.txt) |
+| Search and forward prices | parsed panels `nowcast-spike/j9/px.parquet` (2015-2020 + 2023-2025 after T-034, Option B, D-135) and `b1/px_acn.parquet`; raw COTAHIST files go to `~/Downloads` (T-028, monthly). `lib/price_status.py` shows coverage |
+| Locked holdout prices 2021-2022 | `keranos/out/nowcast-spike/fishing/holdout-data/` (sha256 in MANIFEST.txt; 2015-2020 opened to search by Option B, D-135 / T-034) |
 | Task queue (agents and operator) | `research/TASKS.md`; unattended runs log to `~/.local/state/quant-harness/` |
 | Search ledger (every try) | `keranos/out/nowcast-spike/fishing/ledger.csv` (move here when the running jobs end) |
 | Method tools | `lib/power.py` (MDE before signing), `lib/ledger_bar.py` (global bar), `lib/return_state.py` (unknown inputs), `lib/price_status.py` |

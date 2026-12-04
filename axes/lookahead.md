@@ -26,6 +26,10 @@ CHECKS:
 5. Mapping look-ahead: entity-to-company maps built today (subsidiaries, roots, tickers). Any link that did not exist
    at the event date?
 6. Window overlap between consecutive events of the same company.
+7. LLM / text-extraction memory leak (when AGENTS rule 12 applies): inspect a random sample of at least 20 prompts
+   actually sent to the model. Verify that company names, tickers, CNPJs, dates, and identifying subsidiary/product
+   strings were masked before inference, that the model ID + prompt + schema match the pre-join frozen sha256, and that
+   no post-event filing or restated text leaked into the input.
 
 For each finding: evidence, before/after numbers, file:line, severity. Under 900 words.
 State "ROUND {N} ZERO FINDINGS" or list at least one real issue. Do not manufacture issues.

@@ -9,7 +9,9 @@ from collections import defaultdict
 
 HERE = pathlib.Path(__file__).parent
 LEDGER = HERE / "ledger.csv"
-SEARCH_FIRST_MONTH = "2023-01"
+SEARCH_FIRST_MONTH = "2015-01"
+HOLDOUT_START_MONTH = "2021-01"
+HOLDOUT_END_MONTH = "2022-12"
 FIELDS = ["logged_at", "name", "family", "returns", "events", "companies", "months", "rho",
           "p_block", "fm_mean", "fm_p_nw2", "years_same_sign", "rho_without_top", "top_company", "note"]
 
@@ -110,7 +112,12 @@ def score(name, family, rows, returns="price-only", note="", n_perm=2000, seed=1
     rows = [r for r in rows if r[2] is not None and r[3] is not None]
     early = [r for r in rows if r[1] < SEARCH_FIRST_MONTH]
     if early:
-        raise ValueError(f"{len(early)} rows fall in the locked holdout (before {SEARCH_FIRST_MONTH}), first: {early[0]}")
+        raise ValueError(f"{len(early)} rows fall before the search window ({SEARCH_FIRST_MONTH}), first: {early[0]}")
+    holdout = [r for r in rows if HOLDOUT_START_MONTH <= r[1] <= HOLDOUT_END_MONTH]
+    if holdout:
+        raise ValueError(
+            f"{len(holdout)} rows fall in the locked holdout ({HOLDOUT_START_MONTH}..{HOLDOUT_END_MONTH}), first: {holdout[0]}"
+        )
     rho = spearman([r[2] for r in rows], [r[3] for r in rows])
     pb = block_p(rows, n_perm, seed)
     fm_mu, fm_p = fama_macbeth(rows)
